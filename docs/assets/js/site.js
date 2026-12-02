@@ -42,3 +42,25 @@
 
   sync();
 })();
+
+/*
+ * 首屏入场：四个元素三拍。
+ * 计数与标题同拍（index 3 复用 0），保证最后一个元素在 400ms 内落定。
+ */
+(function () {
+  var beats = ['.hero h1', '.hero .lead', '.hero-actions', '.hero-count'];
+
+  beats.forEach(function (selector, index) {
+    var element = document.querySelector(selector);
+
+    if (!element) {
+      return;
+    }
+
+    element.setAttribute('data-reveal', '');
+    element.style.setProperty('--reveal-index', String(index === 3 ? 0 : index));
+    requestAnimationFrame(function () {
+      element.classList.add('is-in');
+    });
+  });
+})();

@@ -192,6 +192,32 @@ html:not(.js) .theme-toggle {
   padding-block: var(--space-3xl) var(--section-gap-s);
 }
 
+/*
+ * 入场初始态只在 .js 下生效：无 JavaScript 时内容立即可见。
+ * 页面脚本给元素加 is-in 才播放，故禁用脚本永远不会把内容藏起来。
+ */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(var(--reveal-distance));
+}
+
+.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-short) var(--ease-out),
+    transform var(--dur-short) var(--ease-out);
+  transition-delay: calc(var(--reveal-index, 0) * var(--stagger));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 .hero-inner {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
