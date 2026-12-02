@@ -19,6 +19,10 @@
   <meta name="theme-color" content="#1b1d22" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)">
   <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
+  <style>
+    /* 跨文档过渡：不支持的浏览器忽略此规则，导航照常 */
+    @view-transition { navigation: auto; }
+  </style>
   <link rel="stylesheet" href="{{ '/assets/css/tokens.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/base.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">

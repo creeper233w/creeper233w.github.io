@@ -37,7 +37,7 @@ description: "一个持续增加小工具和实验的 GitHub Pages 仓库。"
             <div class="tool-main">
               <span class="tool-number">{{ tool.number | escape }}</span>
               <div class="tool-copy">
-                <h3><a href="{{ tool.url | relative_url }}">{{ tool.title | escape }}</a></h3>
+                <h3><a href="{{ tool.url | relative_url }}" style="view-transition-name: tool-title-{{ tool.number }}">{{ tool.title | escape }}</a></h3>
                 <p>{{ tool.summary | escape }}</p>
                 <ul class="tags" aria-label="标签">
                   {% for tag in tool.tags %}
