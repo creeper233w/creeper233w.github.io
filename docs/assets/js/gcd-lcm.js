@@ -1,6 +1,6 @@
 /*
  * [INPUT]: 导入 gcd-core.js，并读取 pages/HandMakeGcdLcm.html 中的计算器元素
- * [OUTPUT]: 输出校验提示、结果读数、复制动作和步骤表
+ * [OUTPUT]: 输出校验提示、结果读数、复制动作、步骤表及逐行呈现
  * [POS]: 计算器的 DOM 适配器；全部算术都在 gcd-core.js 中
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -16,6 +16,8 @@ if (form) {
   var gcdOutput = document.getElementById('gcd');
   var lcmOutput = document.getElementById('lcm');
   var resultNote = document.getElementById('result-note');
+  var resultPanel = document.getElementById('result-panel');
+  var resultActions = resultPanel.querySelector('.result-actions');
   var copyButton = document.getElementById('copy');
   var copyStatus = document.getElementById('copy-status');
   var stepsPanel = document.getElementById('steps-panel');
@@ -24,6 +26,9 @@ if (form) {
   var clearButton = document.getElementById('clear');
   var exampleButton = document.getElementById('example');
   var hasResult = false;
+  var STEP_DELAY_MAX = 180;
+  var STEP_DELAY_MIN = 45;
+  var STEP_DELAY_TOTAL = 1400;
 
   function clearFeedback() {
     errorBox.textContent = '';
@@ -44,6 +49,7 @@ if (form) {
 
   function resetResults(message) {
     hasResult = false;
+    resultPanel.classList.remove('is-revealing');
     gcdOutput.textContent = '-';
     lcmOutput.textContent = '-';
     resultNote.textContent = message;
@@ -72,8 +78,10 @@ if (form) {
 
   function renderSteps(result) {
     stepsBody.replaceChildren();
+    var rowCount = result.steps.length + 1;
+    var stagger = Math.max(STEP_DELAY_MIN, Math.min(STEP_DELAY_MAX, STEP_DELAY_TOTAL / rowCount));
 
-    result.steps.forEach(function (step) {
+    result.steps.forEach(function (step, index) {
       var row = document.createElement('tr');
       var factor = document.createElement('td');
       var left = document.createElement('td');
@@ -83,6 +91,7 @@ if (form) {
       factor.textContent = formatNumber(step.factor);
       left.textContent = formatNumber(step.a);
       right.textContent = formatNumber(step.b);
+      row.style.setProperty('--step-delay', (index * stagger) + 'ms');
 
       row.append(factor, left, right);
       stepsBody.append(row);
@@ -97,8 +106,26 @@ if (form) {
     restLabel.textContent = '余下';
     restLeft.textContent = formatNumber(result.restA);
     restRight.textContent = formatNumber(result.restB);
+    restRow.style.setProperty('--step-delay', ((rowCount - 1) * stagger) + 'ms');
     restRow.append(restLabel, restLeft, restRight);
     stepsBody.append(restRow);
+
+    return { total: rowCount, stagger: stagger };
+  }
+
+  function revealReadings(timing) {
+    var readings = resultPanel.querySelectorAll('.reading');
+    var baseDelay = timing ? timing.total * timing.stagger + 160 : 80;
+
+    resultPanel.classList.remove('is-revealing');
+    void resultPanel.offsetWidth;
+
+    readings.forEach(function (reading, index) {
+      reading.style.animationDelay = (baseDelay + index * 90) + 'ms';
+    });
+    resultNote.style.animationDelay = (baseDelay + readings.length * 90 + 40) + 'ms';
+    resultActions.style.animationDelay = (baseDelay + readings.length * 90 + 80) + 'ms';
+    resultPanel.classList.add('is-revealing');
   }
 
   function buildNote(result, first, second) {
@@ -137,15 +164,18 @@ if (form) {
     copyButton.disabled = false;
     copyStatus.textContent = '';
 
+    var timing = null;
     if (result.steps.length > 0) {
       stepsPanel.hidden = false;
       stepsNote.textContent = '从最小的公共质因数开始，每次同时除以它，直到两数互质。';
-      renderSteps(result);
+      timing = renderSteps(result);
     } else {
       stepsPanel.hidden = true;
       stepsBody.replaceChildren();
       stepsNote.textContent = '';
     }
+
+    revealReadings(timing);
   }
 
   form.addEventListener('submit', function (event) {

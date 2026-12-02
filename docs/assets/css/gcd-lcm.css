@@ -1,6 +1,6 @@
 /*
  * [INPUT]: 读取 tokens.css、base.css 和 site.css
- * [OUTPUT]: 输出计算器布局、输入状态、结果读数、步骤表和解释区样式
+ * [OUTPUT]: 输出计算器布局、输入状态、结果读数、步骤表、逐行动画和解释区样式
  * [POS]: 只服务 pages/HandMakeGcdLcm.html 的页面层
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -201,6 +201,12 @@
   overflow-wrap: anywhere;
 }
 
+.result-panel.is-revealing .reading,
+.result-panel.is-revealing .result-note,
+.result-panel.is-revealing .result-actions {
+  animation: reading-in 420ms var(--ease-out) both;
+}
+
 .result-note {
   min-height: 3lh;
   margin-top: var(--space-md);
@@ -259,6 +265,16 @@
   text-align: right;
 }
 
+.steps-table tbody tr {
+  animation: step-write 420ms var(--ease-out) both;
+  animation-delay: var(--step-delay, 0ms);
+}
+
+.steps-table .factor {
+  animation: factor-write 520ms var(--ease-out) both;
+  animation-delay: calc(var(--step-delay, 0ms) + 60ms);
+}
+
 .steps-table td:first-child {
   font-family: var(--font-body);
   color: var(--color-ink);
@@ -270,6 +286,43 @@
 
 .steps-table .rest {
   color: var(--color-muted);
+}
+
+@keyframes step-write {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes factor-write {
+  0% {
+    opacity: 0;
+    transform: translateX(-8px) scale(0.9);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(0) scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes reading-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .explain {
