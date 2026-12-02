@@ -29,6 +29,7 @@ body {
   font-size: var(--text-md);
   font-weight: 400;
   line-height: 1.55;
+  letter-spacing: var(--tracking-body);
   -webkit-font-smoothing: antialiased;
   caret-color: var(--color-accent);
 }
@@ -55,7 +56,6 @@ h3 {
   font-family: var(--font-display);
   font-weight: var(--display-weight);
   font-synthesis: none;
-  letter-spacing: var(--tracking-display);
   line-height: 1.05;
   overflow-wrap: break-word;
   min-width: 0;
@@ -65,17 +65,20 @@ h3 {
 h1 {
   max-width: 20ch;
   font-size: var(--text-display);
+  letter-spacing: var(--tracking-display);
 }
 
 h2 {
   max-width: 30ch;
   font-size: var(--text-section);
+  letter-spacing: var(--tracking-display);
 }
 
 h3 {
   max-width: 40ch;
   font-size: var(--text-title);
   line-height: 1.2;
+  letter-spacing: var(--tracking-title);
 }
 
 .lead {

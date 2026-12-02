@@ -9,6 +9,18 @@
   padding-bottom: var(--section-gap);
 }
 
+/* 小字层：与 site.css 同一规则，作用于计算器页的 ≤ --text-sm 文本 */
+.breadcrumb,
+.tool-spec dt,
+.calc-hint,
+.form-error,
+.steps-note,
+.result-note,
+.copy-status,
+.reading-label {
+  letter-spacing: var(--tracking-small);
+}
+
 .breadcrumb {
   padding-top: var(--space-xl);
   font-size: var(--text-sm);

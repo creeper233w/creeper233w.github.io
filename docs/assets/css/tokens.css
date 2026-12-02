@@ -149,6 +149,9 @@
   --rule-hair: 1px;
   --shadow-card: none;
   --tracking-display: -0.03em;
+  --tracking-title: -0.015em;
+  --tracking-body: 0;
+  --tracking-small: 0.01em;
   --display-weight: 500;
 }
 

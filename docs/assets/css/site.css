@@ -15,6 +15,18 @@
   color: var(--color-paper);
 }
 
+/* 小字层：字号 ≤ --text-sm 的文本用略正的字距，抵消小字号下的字距塌缩 */
+.nav-link,
+.hero-note,
+.hero-side dt,
+.tool-number,
+.tag,
+.tool-empty,
+.log-list time,
+.footer-copy {
+  letter-spacing: var(--tracking-small);
+}
+
 .skip:focus-visible {
   top: var(--space-md);
 }
