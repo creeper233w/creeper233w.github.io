@@ -1,0 +1,176 @@
+---
+layout: null
+title: "Creeper233w 的实验架"
+description: "一个持续增加小工具和实验的 GitHub Pages 仓库，每个实验都能直接打开。"
+---
+<!--
+  [INPUT]: 读取 docs/_data/tools.yml、tokens.css、base.css 和 site.css
+  [OUTPUT]: 输出实验架、一条示例分解和仓库改动记录
+  [POS]: 发布在 / 的首页；只介绍实验，不嵌入任何工具
+  [PROTOCOL]: Update this header on change, then check AGENTS.md
+-->
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | escape }}</title>
+  <meta name="description" content="{{ page.description | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page.title | escape }}">
+  <meta property="og:description" content="{{ page.description | escape }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#1b1d22" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ '/assets/css/tokens.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/base.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
+      try {
+        var saved = localStorage.getItem('theme');
+        var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+        root.dataset.mode = (saved === 'light' || saved === 'dark') ? saved : (prefersLight ? 'light' : 'dark');
+      } catch (error) {
+        root.dataset.mode = 'dark';
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a class="wordmark" href="{{ '/' | relative_url }}" aria-label="Creeper233w 的实验架首页">
+        <span>creeper233w</span><span class="wordmark-lab"><span class="wordmark-sep">/</span> lab</span>
+      </a>
+      <nav class="nav-links" aria-label="站点导航">
+        <a class="nav-link" href="https://github.com/creeper233w/creeper233w.github.io">GitHub</a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换到浅色模式">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
+          </svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
+          </svg>
+          <span data-theme-label>浅色</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-inner">
+        <div>
+          <h1>一个装小实验<br>的架子。</h1>
+          <p class="lead">每个实验独立、能直接打开。这里放小工具、计算实验和它们的做法。</p>
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="#tools">看实验</a>
+            <span class="hero-note">纯静态，无后端。</span>
+          </div>
+        </div>
+        <aside class="hero-side" aria-label="站点信息">
+          <dl>
+            <div><dt>发布</dt><dd>GitHub Pages</dd></div>
+            <div><dt>构建</dt><dd>Jekyll</dd></div>
+            <div><dt>源目录</dt><dd>main / docs</dd></div>
+            <div><dt>实验</dt><dd>{{ site.data.tools | size }}</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="tools" id="tools" aria-labelledby="tools-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="tools-heading">实验架</h2>
+          <p>目前 {{ site.data.tools | size }} 个。每个都能直接打开，不需要登录。</p>
+        </div>
+        <ol class="tool-list">
+          {% for tool in site.data.tools %}
+          <li class="tool">
+            <div class="tool-main">
+              <span class="tool-number">{{ tool.number | escape }}</span>
+              <div class="tool-copy">
+                <h3><a href="{{ tool.url | relative_url }}">{{ tool.title | escape }}</a></h3>
+                <p>{{ tool.summary | escape }}</p>
+                <ul class="tags" aria-label="标签">
+                  {% for tag in tool.tags %}
+                  <li class="tag">{{ tag | escape }}</li>
+                  {% endfor %}
+                  <li class="tag tag--live">{{ tool.status | escape }}</li>
+                </ul>
+                <a class="tool-open" href="{{ tool.url | relative_url }}">打开实验</a>
+              </div>
+            </div>
+            <aside class="tool-record" aria-label="示例计算">
+              <div class="record-head">
+                <span>示例 {{ tool.example.a }} 和 {{ tool.example.b }}</span>
+                <span>GCD / LCM</span>
+              </div>
+              <table class="record-table">
+                <caption class="visually-hidden">{{ tool.title | escape }} 对 {{ tool.example.a }} 和 {{ tool.example.b }} 的公共质因数分解</caption>
+                <thead>
+                  <tr><th scope="col">质因数</th><th scope="col">第一个数</th><th scope="col">第二个数</th></tr>
+                </thead>
+                <tbody>
+                  {% for step in tool.example.steps %}
+                  <tr><td><span class="record-factor">{{ step.factor }}</span></td><td>{{ step.a }}</td><td>{{ step.b }}</td></tr>
+                  {% endfor %}
+                  <tr class="record-rest"><td>余下</td><td>{{ tool.example.rest_a }}</td><td>{{ tool.example.rest_b }}</td></tr>
+                </tbody>
+              </table>
+              <div class="record-sum"><span>GCD <b>{{ tool.example.gcd }}</b></span><span>LCM <b>{{ tool.example.lcm }}</b></span></div>
+            </aside>
+          </li>
+          {% endfor %}
+        </ol>
+        <p class="tool-empty">下一个实验还在想。仓库的源码和结构都在 <a href="https://github.com/creeper233w/creeper233w.github.io">GitHub</a> 上。</p>
+      </div>
+    </section>
+
+    <section class="log" aria-labelledby="log-heading">
+      <div class="container log-grid">
+        <div>
+          <h2 id="log-heading">实验记录</h2>
+          <p>这个仓库的改动，按时间倒序。</p>
+        </div>
+        <ol class="log-list">
+          <li>
+            <time datetime="2026-12-01">2026-12-01</time>
+            <p>重做首页和计算器。首页改由 <code>_data/tools.yml</code> 生成，计算器补上 0 的处理和更快的 GCD。</p>
+          </li>
+          <li>
+            <time datetime="2025-05-20">2025-05-20</time>
+            <p>首页加入 DeepWiki 导读链接。</p>
+          </li>
+          <li>
+            <time datetime="2025-03-21">2025-03-21</time>
+            <p>Gcd &amp; Lcm 计算器上线。</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <p class="footer-mark">creeper233w <span>/ lab</span></p>
+      <div class="footer-copy">
+        <p>用 GitHub Pages 发布，源码在 <a href="https://github.com/creeper233w/creeper233w.github.io">GitHub</a>。站点源目录是 <code>docs/</code>。</p>
+        <p>字体：Host Grotesk 和 Atkinson Hyperlegible Mono，SIL Open Font License。DeepWiki 上有这份仓库的<a href="https://deepwiki.com/creeper233w/creeper233w.github.io/1-repository-overview">自动导读</a>。</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ '/assets/js/site.js' | relative_url }}" defer></script>
+</body>
+</html>

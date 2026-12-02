@@ -1,0 +1,27 @@
+# [INPUT]: 为 docs/pages/ 下每个已发布实验维护一条记录
+# [OUTPUT]: 输出 docs/index.html 按顺序遍历的实验清单
+# [POS]: 实验架的唯一数据源；示例值必须与页面算法保持一致
+# [PROTOCOL]: Update this header on change, then check AGENTS.md
+
+- number: "01"
+  title: "Gcd & Lcm"
+  url: "/pages/HandMakeGcdLcm.html"
+  summary: "输入两个非负整数，按公共质因数逐次约分，得到最大公约数和最小公倍数。"
+  tags:
+    - "数论"
+    - "手动步骤"
+  status: "可用"
+  example:
+    a: 12
+    b: 18
+    steps:
+      - factor: 2
+        a: 12
+        b: 18
+      - factor: 3
+        a: 6
+        b: 9
+    rest_a: 2
+    rest_b: 3
+    gcd: 6
+    lcm: 36

@@ -1,0 +1,18 @@
+# [INPUT]: 读取 GitHub Pages 对 main 分支 /docs 目录的 legacy 构建设置
+# [OUTPUT]: 输出站点元数据、规范 URL，以及 Jekyll 不得发布的文件清单
+# [POS]: 发布站点的 Jekyll 根；始终位于 docs/ 源目录内
+# [PROTOCOL]: Update this header on change, then check AGENTS.md
+
+title: "Creeper233w 的实验架"
+description: "一个持续增加小工具和实验的 GitHub Pages 仓库。"
+url: "https://creeper233w.github.io"
+baseurl: ""
+lang: zh-CN
+timezone: Asia/Shanghai
+markdown: kramdown
+
+exclude:
+  - AGENTS.md
+  - README.md
+  - assets/AGENTS.md
+  - pages/AGENTS.md

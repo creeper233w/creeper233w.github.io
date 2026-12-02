@@ -1,438 +1,168 @@
+---
+layout: null
+title: "Gcd & Lcm | Creeper233w 的实验架"
+description: "输入两个非负整数，按公共质因数逐次约分，求最大公约数和最小公倍数。"
+---
+<!--
+  [INPUT]: 读取 tokens.css、base.css、site.css、gcd-lcm.css、site.js 和 gcd-lcm.js
+  [OUTPUT]: 输出 Gcd & Lcm 计算器、输入校验状态和计算步骤表
+  [POS]: docs/pages/ 下的实验 01；唯一加载计算器模块的页面
+  [PROTOCOL]: Update this header on change, then check AGENTS.md
+-->
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-mode="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GCD & LCM 计算器</title>
-    <style>
-        :root[data-theme="light"] {
-            --bg-color: #f8f6fc;
-            --container-bg: white;
-            --text-color: #1d1b20;
-            --border-color: #e6e0e9;
-            --button-bg: #6750a4;
-            --button-hover: #7c6db8;
-            --input-focus: #d0bcff;
-            --shadow-color: rgba(103, 80, 164, 0.1);
-        }
-        
-        :root[data-theme="dark"] {
-            --bg-color: #1d1b20;
-            --container-bg: #2b2930;
-            --text-color: #e6e0e9;
-            --border-color: #49454f;
-            --button-bg: #d0bcff;
-            --button-hover: #b69df8;
-            --input-focus: #6750a4;
-            --shadow-color: rgba(208, 188, 255, 0.1);
-        }
-
-        body {
-            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
-            max-width: 800px;
-            margin: 20px auto;
-            padding: 20px;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.5;
-        }
-
-        .container {
-            background-color: var(--container-bg);
-            padding: 24px;
-            border-radius: 28px;
-            box-shadow: 0 4px 8px var(--shadow-color);
-        }
-
-        .input-group {
-            margin-bottom: 24px;
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
-
-        input {
-            padding: 12px 16px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            background-color: var(--container-bg);
-            color: var(--text-color);
-            font-size: 16px;
-            transition: all 0.2s ease;
-            width: 150px;
-        }
-
-        input:focus {
-            outline: none;
-            border-color: var(--input-focus);
-            box-shadow: 0 0 0 2px var(--input-focus);
-        }
-
-        button {
-            padding: 12px 24px;
-            background-color: var(--button-bg);
-            color: var(--theme-color, white);
-            border: none;
-            border-radius: 100px;
-            font-size: 16px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        button:hover {
-            background-color: var(--button-hover);
-            transform: translateY(-1px);
-        }
-
-        .theme-toggle {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            height: 48px;
-            border-radius: 24px;
-            background-color: var(--container-bg);
-            box-shadow: 0 2px 4px var(--shadow-color);
-            border: 1px solid var(--border-color);
-            color: var(--text-color);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 0 16px;
-            overflow: hidden;
-            transition: all 0.3s ease;
-            min-width: 48px;
-            max-width: 48px;
-        }
-
-        .theme-toggle:hover {
-            max-width: 200px;
-        }
-
-        .theme-icon::before {
-            content: '🌞';
-        }
-
-        .theme-text {
-            white-space: nowrap;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .theme-toggle:hover .theme-text {
-            opacity: 1;
-        }
-
-        .number-box {
-            padding: 8px 16px;
-            border: 2px solid var(--border-color);
-            border-radius: 12px;
-            background-color: var(--container-bg);
-            min-width: 60px;
-            text-align: center;
-            font-family: 'Consolas', monospace;
-            font-size: 16px;
-        }
-
-        .factor-box {
-            padding: 8px 16px;
-            border-radius: 12px;
-            background-color: var(--button-bg);
-            color: var(--theme-color, white);
-            min-width: 40px;
-            text-align: center;
-            font-weight: 500;
-        }
-
-        h1 {
-            font-size: 28px;
-            font-weight: 600;
-            margin-bottom: 24px;
-            color: var(--text-color);
-        }
-
-        .step-row {
-            margin: 16px 0;
-            padding: 12px;
-            border-radius: 16px;
-            background-color: var(--bg-color);
-        }
-
-        .result-row {
-            margin-top: 24px;
-            font-size: 18px;
-            font-weight: 500;
-        }
-
-        /* 修改动画效果使其更平滑 */
-        .step-row, .result-row {
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                        opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        /* 适配深色模式的文字颜色 */
-        :root[data-theme="dark"] button {
-            color: #1d1b20;
-        }
-
-        :root[data-theme="dark"] .factor-box {
-            color: #1d1b20;
-        }
-
-        /* 深色模式样式 */
-        :root[data-theme="dark"] .theme-icon::before {
-            content: '🌜';
-        }
-
-        /* 其余响应式设计代码保持不变 */
-        @media screen and (max-width: 768px) {
-            body {
-                margin: 10px;
-                padding: 10px;
-            }
-
-            .container {
-                padding: 15px;
-            }
-
-            .input-group {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 10px;
-            }
-
-            input {
-                width: 80%;
-                max-width: 300px;
-            }
-
-            button {
-                width: 80%;
-                max-width: 300px;
-            }
-
-            .step-row {
-                flex-wrap: wrap;
-                justify-content: center;
-            }
-
-            .number-block {
-                flex-wrap: wrap;
-                justify-content: center;
-            }
-
-            .theme-toggle {
-                top: 10px;
-                right: 10px;
-                height: 40px;
-                min-width: 40px;
-            }
-
-            h1 {
-                font-size: 1.5em;
-                text-align: center;
-            }
-
-            .result-row {
-                padding-right: 0;
-                justify-content: center;
-                gap: 15px;
-            }
-        }
-
-        @media screen and (max-width: 480px) {
-            .container {
-                padding: 10px;
-            }
-
-            .number-box {
-                min-width: 45px;
-                padding: 5px 10px;
-            }
-
-            .factor-box {
-                min-width: 30px;
-            }
-
-            h1 {
-                font-size: 1.2em;
-            }
-        }
-
-        .step-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            opacity: 0;
-            transform: translateY(20px);
-            animation: fadeInUp 0.5s ease forwards;
-            animation-delay: calc(var(--index) * 0.1s);
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .result-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            opacity: 0;
-            transform: translateY(20px);
-            animation: fadeInUp 0.5s ease forwards;
-            animation-delay: calc(var(--index) * 0.1s);
-        }
-
-        .number-block {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | escape }}</title>
+  <meta name="description" content="{{ page.description | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page.title | escape }}">
+  <meta property="og:description" content="{{ page.description | escape }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#1b1d22" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ '/assets/css/tokens.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/base.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/gcd-lcm.css' | relative_url }}">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
+      try {
+        var saved = localStorage.getItem('theme');
+        var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+        root.dataset.mode = (saved === 'light' || saved === 'dark') ? saved : (prefersLight ? 'light' : 'dark');
+      } catch (error) {
+        root.dataset.mode = 'dark';
+      }
+    })();
+  </script>
 </head>
 <body>
-    <button class="theme-toggle" onclick="toggleTheme()" title="切换深浅模式">
-        <span class="theme-icon"></span>
-        <span class="theme-text"></span>
-    </button>
-    <div class="container">
-        <h1>最大公约数和最小公倍数计算器</h1>
-        <div class="input-group">
-            <input type="number" id="num1" placeholder="输入第一个数">
-            <input type="number" id="num2" placeholder="输入第二个数">
-            <button onclick="calculate()">计算</button>
-        </div>
-        <div id="steps"></div>
-        <div id="result"></div>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a class="wordmark" href="{{ '/' | relative_url }}" aria-label="Creeper233w 的实验架首页">
+        <span>creeper233w</span><span class="wordmark-lab"><span class="wordmark-sep">/</span> lab</span>
+      </a>
+      <nav class="nav-links" aria-label="站点导航">
+        <a class="nav-link" href="https://github.com/creeper233w/creeper233w.github.io">GitHub</a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换到浅色模式">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
+          </svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
+          </svg>
+          <span data-theme-label>浅色</span>
+        </button>
+      </nav>
     </div>
+  </header>
 
-    <script>
-        function calculate() {
-            let a = parseInt(document.getElementById('num1').value);
-            let b = parseInt(document.getElementById('num2').value);
-            
-            if(isNaN(a) || isNaN(b) || a < 0 || b < 0) {  // 修改这里，允许0
-                alert('请输入有效的自然数！');
-                return;
-            }
+  <main id="main" class="tool-page">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="{{ '/' | relative_url }}">实验架</a><span aria-hidden="true">/</span><span>Gcd &amp; Lcm</span>
+      </nav>
 
-            let stepsDiv = document.getElementById('steps');
-            let resultDiv = document.getElementById('result');
-            stepsDiv.innerHTML = '<h3>计算步骤：</h3>';
-            let stepIndex = 0;
-            
-            // 确保 a 是较大的数
-            if(a < b) {
-                [a, b] = [b, a];
-            }
+      <header class="tool-head">
+        <div>
+          <h1>Gcd &amp; Lcm</h1>
+          <p class="lead">输入两个非负整数，按公共质因数逐次约分，得到最大公约数和最小公倍数。</p>
+        </div>
+        <dl class="tool-spec">
+          <div><dt>实验</dt><dd>01</dd></div>
+          <div><dt>类型</dt><dd>数论</dd></div>
+          <div><dt>状态</dt><dd>可用</dd></div>
+        </dl>
+      </header>
 
-            let originalA = a;
-            let originalB = b;
-            let factors = [];
-            let factTemp = 2;
+      <div class="calc-grid">
+        <section class="panel" aria-labelledby="input-heading">
+          <h2 id="input-heading">输入</h2>
+          <form class="calc-form" id="gcd-form" novalidate>
+            <div class="fields">
+              <div class="field">
+                <label for="num1">第一个数</label>
+                <input id="num1" name="a" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="例如 12" aria-describedby="calc-hint form-error">
+              </div>
+              <div class="field">
+                <label for="num2">第二个数</label>
+                <input id="num2" name="b" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="例如 18" aria-describedby="calc-hint form-error">
+              </div>
+            </div>
+            <div class="calc-actions">
+              <button class="btn btn--primary" type="submit">计算</button>
+              <button class="btn btn--quiet" type="button" id="clear">清空</button>
+              <button class="btn btn--text" type="button" id="example">填入示例 12 和 18</button>
+            </div>
+            <p class="form-error" id="form-error" role="alert"></p>
+            <p class="calc-hint" id="calc-hint">支持 0 和正整数。输入两个数后按回车也能计算。</p>
+          </form>
+          <noscript><p class="calc-hint">这个计算器需要 JavaScript 才能计算。</p></noscript>
+        </section>
 
-            function addStepRow(factor, num1, num2, isResult = false) {
-                const row = document.createElement('div');
-                row.className = 'step-row';
-                row.style.setProperty('--index', stepIndex++);
+        <section class="panel result-panel" aria-labelledby="result-heading">
+          <h2 id="result-heading">结果</h2>
+          <div class="readings" id="readings" aria-live="polite">
+            <div class="reading">
+              <span class="reading-label">GCD</span>
+              <output id="gcd" for="num1 num2">-</output>
+            </div>
+            <div class="reading">
+              <span class="reading-label">LCM</span>
+              <output id="lcm" for="num1 num2">-</output>
+            </div>
+          </div>
+          <p class="result-note" id="result-note">输入两个数，结果会显示在这里。</p>
+          <div class="result-actions">
+            <button class="btn btn--quiet" type="button" id="copy" disabled>复制结果</button>
+            <span class="copy-status" id="copy-status" role="status"></span>
+          </div>
+        </section>
+      </div>
 
-                if (!isResult) {
-                    row.innerHTML = `
-                        <div class="factor-box">${factor}</div>
-                        <div class="number-block">
-                            <div class="number-box">${num1}</div>
-                            <div class="number-box">${num2}</div>
-                        </div>
-                    `;
-                } else {
-                    row.innerHTML = `
-                        <div class="factor-box" style="visibility: hidden;">0</div>
-                        <div class="number-block">
-                            <div class="number-box">${num1}</div>
-                            <div class="number-box">${num2}</div>
-                        </div>
-                    `;
-                }
-                stepsDiv.appendChild(row);
-                
-                // 添加自动滚动
-                setTimeout(() => {
-                    row.scrollIntoView({ behavior: 'smooth', block: 'end' });
-                }, stepIndex * 200); // 与动画延迟同步
-            }
+      <section class="panel steps-panel" id="steps-panel" aria-labelledby="steps-heading" hidden>
+        <h2 id="steps-heading">计算步骤</h2>
+        <p class="steps-note" id="steps-note"></p>
+        <table class="steps-table">
+          <caption class="visually-hidden">公共质因数逐次约分的过程</caption>
+          <thead>
+            <tr><th scope="col">公共质因数</th><th scope="col">第一个数</th><th scope="col">第二个数</th></tr>
+          </thead>
+          <tbody id="steps-body"></tbody>
+        </table>
+      </section>
 
-            while(factTemp <= a/2 + 1) {
-                if(a % factTemp === 0 && b % factTemp === 0) {
-                    addStepRow(factTemp, a, b);
-                    a /= factTemp;
-                    b /= factTemp;
-                    factors.push(factTemp);
-                    factTemp = 1;
-                }
-                factTemp++;
-            }
+      <section class="explain" aria-labelledby="explain-heading">
+        <h2 id="explain-heading">怎么算的</h2>
+        <div class="explain-copy">
+          <p>最大公约数用欧几里得算法求，步骤表把公共质因数逐个除出来，方便核对。</p>
+          <p>最小公倍数等于两数之积除以最大公约数。0 与 n 的最大公约数是 n，最小公倍数是 0；0 与 0 都记为 0。</p>
+          <p>输入上限是 JavaScript 的安全整数，也就是 <code>9,007,199,254,740,991</code>。</p>
+        </div>
+      </section>
+    </div>
+  </main>
 
-            addStepRow('', a, b, true);
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <p class="footer-mark">creeper233w <span>/ lab</span></p>
+      <div class="footer-copy">
+        <p><a href="{{ '/' | relative_url }}">回到实验架</a>。用 GitHub Pages 发布。</p>
+      </div>
+    </div>
+  </footer>
 
-            let gcd = factors.reduce((acc, curr) => acc * curr, 1);
-            let lcm = (originalA * originalB) / gcd;
-
-            resultDiv.innerHTML = '';
-            const resultContent = [
-                { label: '最大公约数', value: gcd },
-                { label: '最小公倍数', value: lcm }
-            ];
-
-            resultContent.forEach((item, index) => {
-                const p = document.createElement('div');
-                p.className = 'step-row result-row';
-                p.style.setProperty('--index', stepIndex + index);
-                p.innerHTML = `
-                    <div class="result-label">${item.label}：</div>
-                    <div class="number-box result-value">${item.value}</div>
-                `;
-                resultDiv.appendChild(p);
-            });
-        }
-
-        // 修改 toggleTheme 函数
-        function toggleTheme() {
-            const html = document.documentElement;
-            const currentTheme = html.getAttribute('data-theme');
-            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-            const themeText = document.querySelector('.theme-text');
-            
-            document.body.style.opacity = '0';
-            
-            setTimeout(() => {
-                html.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                document.body.style.opacity = '1';
-                
-                // 更新切换文本
-                themeText.textContent = newTheme === 'light' ? '切换至深色' : '切换至浅色';
-            }, 300);
-        }
-
-        // 添加到 DOMContentLoaded 事件监听器中
-        document.addEventListener('DOMContentLoaded', () => {
-            const savedTheme = localStorage.getItem('theme') || 'light';
-            document.documentElement.setAttribute('data-theme', savedTheme);
-            document.body.style.opacity = '1';
-            
-            // 初始化主题切换文本
-            const themeText = document.querySelector('.theme-text');
-            themeText.textContent = savedTheme === 'light' ? '切换至深色' : '切换至浅色';
-        });
-    </script>
+  <script src="{{ '/assets/js/site.js' | relative_url }}" defer></script>
+  <script type="module" src="{{ '/assets/js/gcd-lcm.js' | relative_url }}"></script>
 </body>
 </html>

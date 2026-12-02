@@ -1,0 +1,13 @@
+<!--
+  [INPUT]: the Console palette in tokens.css
+  [OUTPUT]: a four-cell favicon for every page
+  [POS]: static site mark; it carries no text and needs no runtime
+  [PROTOCOL]: Update this header on change, then check AGENTS.md
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="6" fill="#1b1d22"/>
+  <rect x="7" y="7" width="7" height="7" rx="1.5" fill="#f0b45a"/>
+  <rect x="18" y="7" width="7" height="7" rx="1.5" fill="#eef0f4"/>
+  <rect x="7" y="18" width="7" height="7" rx="1.5" fill="#eef0f4"/>
+  <rect x="18" y="18" width="7" height="7" rx="1.5" fill="#8fb6ff"/>
+</svg>
