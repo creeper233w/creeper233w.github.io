@@ -64,3 +64,36 @@
     });
   });
 })();
+
+/*
+ * 列表滚动入场：只在首次进入视口时播放，重复滚动不重播。
+ * 错次上限 4，避免条目多时最后一项等太久。
+ */
+(function () {
+  var items = document.querySelectorAll('[data-reveal-list]');
+
+  if (!items.length || !window.IntersectionObserver) {
+    return;
+  }
+
+  var observer = new IntersectionObserver(
+    function (entries) {
+      var revealed = 0;
+
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) {
+          return;
+        }
+        entry.target.style.setProperty('--reveal-index', String(Math.min(revealed, 4)));
+        entry.target.classList.add('is-in');
+        revealed += 1;
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.15, rootMargin: '0px 0px -8% 0px' }
+  );
+
+  items.forEach(function (item) {
+    observer.observe(item);
+  });
+})();

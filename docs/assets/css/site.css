@@ -31,8 +31,16 @@
   position: sticky;
   top: 0;
   z-index: var(--z-sticky-nav);
-  background: var(--color-paper);
-  border-bottom: var(--rule-hair) solid var(--color-rule);
+  background: color-mix(in oklab, var(--color-paper) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+
+/* 不支持毛玻璃时退回实底 + hairline，避免内容与导航叠在一起看不清 */
+@supports not (backdrop-filter: blur(1px)) {
+  .site-nav {
+    background: var(--color-paper);
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+  }
 }
 
 .nav-inner {
@@ -218,6 +226,29 @@ html:not(.js) .theme-toggle {
   }
 }
 
+/* 列表项由滚动接管：与首屏入场共用初始态，但错次更短、延时上限为 4 拍 */
+.js [data-reveal-list] {
+  opacity: 0;
+  transform: translateY(var(--reveal-distance));
+}
+
+.js [data-reveal-list].is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-long) var(--ease-out),
+    transform var(--dur-long) var(--ease-out);
+  transition-delay: calc(var(--reveal-index, 0) * var(--stagger-scroll));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal-list] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 .hero-inner {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
@@ -246,7 +277,7 @@ html:not(.js) .theme-toggle {
 .hero-count {
   border-left: var(--rule-hair) solid var(--color-rule);
   padding-left: var(--space-xl);
-  align-self: stretch;
+  align-self: center;
   display: grid;
   align-content: center;
 }
