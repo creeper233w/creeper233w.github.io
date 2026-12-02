@@ -13,6 +13,15 @@ docs/_config.yml - Jekyll 元数据、站点 URL 与不发布文件列表
 docs/_data/tools.yml - 实验清单，首页的唯一数据源
 </config>
 
+<copy>
+只断言当前存在的事实。
+不断言不存在的能力。
+不断言未来的状态。
+不描述实现方式（静态、无后端、免登录、纯 HTML）。
+Avoid unnecessary secondary labels and descriptions. Let the layout do the explaining.
+判断方法：删掉这句话，读者是否仍然看得懂？看得懂就删。
+</copy>
+
 Laws: 最小 · 稳定 · 可导航 · 版本准确
 
 [PROTOCOL]: Update this header on change, then check AGENTS.md
