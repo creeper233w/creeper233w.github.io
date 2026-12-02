@@ -17,12 +17,8 @@
 
 /* 小字层：字号 ≤ --text-sm 的文本用略正的字距，抵消小字号下的字距塌缩 */
 .nav-link,
-.hero-note,
-.hero-side dt,
 .tool-number,
 .tag,
-.tool-empty,
-.log-list time,
 .footer-copy {
   letter-spacing: var(--tracking-small);
 }
@@ -221,48 +217,35 @@ html:not(.js) .theme-toggle {
   margin-top: var(--space-xl);
 }
 
-.hero-note {
-  font-size: var(--text-sm);
-  color: var(--color-muted);
-}
-
-.hero-side {
-  padding-left: var(--space-lg);
+.hero-count {
   border-left: var(--rule-hair) solid var(--color-rule);
-}
-
-.hero-side dl {
+  padding-left: var(--space-xl);
+  align-self: stretch;
   display: grid;
-  gap: var(--space-sm);
-  margin: 0;
+  align-content: center;
 }
 
-.hero-side dl > div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-md);
+.hero-count-label {
+  margin: 0 0 var(--space-lg);
   padding-bottom: var(--space-sm);
   border-bottom: var(--rule-hair) solid var(--color-rule);
-}
-
-.hero-side dt {
-  font-size: var(--text-sm);
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  letter-spacing: 0.14em;
   color: var(--color-muted);
 }
 
-.hero-side dd {
+.hero-count-value {
   margin: 0;
   font-family: var(--font-outlier);
-  font-size: var(--text-sm);
-  color: var(--color-cool);
-  text-align: right;
+  font-size: clamp(4rem, 7.5vw, 7.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
 }
 
 .section-head {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: var(--gap-columns);
-  align-items: end;
   margin-bottom: var(--space-2xl);
 }
 
@@ -358,61 +341,6 @@ html:not(.js) .theme-toggle {
   text-decoration-color: var(--color-accent);
 }
 
-.tool-empty {
-  margin-top: var(--space-xl);
-  font-size: var(--text-sm);
-  color: var(--color-muted);
-}
-
-.log {
-  padding-block: var(--section-gap-s);
-  border-block: var(--rule-hair) solid var(--color-rule);
-  background: var(--color-paper-2);
-}
-
-.log-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: var(--gap-columns);
-  align-items: start;
-}
-
-.log-grid > div > p {
-  max-width: 34ch;
-  margin-top: var(--space-md);
-  color: var(--color-muted);
-}
-
-.log-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.log-list li {
-  display: grid;
-  grid-template-columns: 10ch minmax(0, 1fr);
-  gap: var(--space-lg);
-  padding-block: var(--space-md);
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-}
-
-.log-list li:first-child {
-  padding-top: 0;
-}
-
-.log-list time {
-  font-family: var(--font-outlier);
-  font-size: var(--text-sm);
-  color: var(--color-cool);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.log-list p {
-  color: var(--color-ink-2);
-}
-
 .site-footer {
   padding-block: var(--space-2xl);
 }
@@ -504,11 +432,25 @@ html:not(.js) .theme-toggle {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .hero-side {
-    padding-top: var(--space-lg);
-    padding-left: 0;
-    border-top: var(--rule-hair) solid var(--color-rule);
+  .hero-count {
     border-left: 0;
+    border-top: var(--rule-hair) solid var(--color-rule);
+    padding-left: 0;
+    padding-top: var(--space-lg);
+    margin-top: var(--space-xl);
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-md);
+  }
+
+  .hero-count-label {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .hero-count-value {
+    font-size: clamp(3rem, 14vw, 4.5rem);
   }
 
   .nav-inner {
@@ -549,10 +491,5 @@ html:not(.js) .theme-toggle {
 
   .tool-number {
     padding-top: 0;
-  }
-
-  .log-list li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2xs);
   }
 }

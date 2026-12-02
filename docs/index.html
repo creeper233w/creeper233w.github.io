@@ -1,31 +1,27 @@
 ---
 layout: default
 title: "Creeper233w 的实验架"
-description: "一个持续增加小工具和实验的 GitHub Pages 仓库，每个实验都能直接打开。"
+description: "一个持续增加小工具和实验的 GitHub Pages 仓库。"
 ---
 <!--
   [INPUT]: 读取 docs/_data/tools.yml；骨架与导航来自 layout: default
-  [OUTPUT]: 输出实验架、一条示例分解和仓库改动记录
-  [POS]: 发布在 / 的首页；只介绍实验，不嵌入任何工具
+  [OUTPUT]: 输出首屏（标题、引导句、入口、实验计数）与实验列表
+  [POS]: 发布在 / 的首页；只介绍实验，不嵌入任何工具，不放仓库元信息
   [PROTOCOL]: Update this header on change, then check AGENTS.md
 -->
+{% assign experiment_count = site.data.tools | size %}
     <section class="hero">
       <div class="container hero-inner">
         <div>
           <h1>一个装小实验<br>的架子。</h1>
-          <p class="lead">每个实验独立、能直接打开。这里放小工具、计算实验和它们的做法。</p>
+          <p class="lead">每个实验独立。这里放小工具、计算实验和它们的做法。</p>
           <div class="hero-actions">
             <a class="btn btn--primary" href="#tools">看实验</a>
-            <span class="hero-note">纯静态，无后端。</span>
           </div>
         </div>
-        <aside class="hero-side" aria-label="站点信息">
-          <dl>
-            <div><dt>发布</dt><dd>GitHub Pages</dd></div>
-            <div><dt>构建</dt><dd>Jekyll</dd></div>
-            <div><dt>源目录</dt><dd>main / docs</dd></div>
-            <div><dt>实验</dt><dd>{{ site.data.tools | size }}</dd></div>
-          </dl>
+        <aside class="hero-count" aria-label="实验总数">
+          <p class="hero-count-label" aria-hidden="true">EXPERIMENTS</p>
+          <p class="hero-count-value">{{ experiment_count | prepend: "00" | slice: -2, 2 }}</p>
         </aside>
       </div>
     </section>
@@ -34,7 +30,6 @@ description: "一个持续增加小工具和实验的 GitHub Pages 仓库，每�
       <div class="container">
         <div class="section-head">
           <h2 id="tools-heading">实验架</h2>
-          <p>目前 {{ site.data.tools | size }} 个。每个都能直接打开，不需要登录。</p>
         </div>
         <ol class="tool-list">
           {% for tool in site.data.tools %}
@@ -50,35 +45,10 @@ description: "一个持续增加小工具和实验的 GitHub Pages 仓库，每�
                   {% endfor %}
                   <li class="tag tag--live">{{ tool.status | escape }}</li>
                 </ul>
-                <a class="tool-open" href="{{ tool.url | relative_url }}">打开实验</a>
               </div>
             </div>
           </li>
           {% endfor %}
-        </ol>
-        <p class="tool-empty">下一个实验还在想。仓库的源码和结构都在 <a href="https://github.com/creeper233w/creeper233w.github.io">GitHub</a> 上。</p>
-      </div>
-    </section>
-
-    <section class="log" aria-labelledby="log-heading">
-      <div class="container log-grid">
-        <div>
-          <h2 id="log-heading">实验记录</h2>
-          <p>这个仓库的改动，按时间倒序。</p>
-        </div>
-        <ol class="log-list">
-          <li>
-            <time datetime="2026-12-01">2026-12-01</time>
-            <p>重做首页和计算器。首页改由 <code>_data/tools.yml</code> 生成，计算器补上 0 的处理和更快的 GCD。</p>
-          </li>
-          <li>
-            <time datetime="2025-05-20">2025-05-20</time>
-            <p>首页加入 DeepWiki 导读链接。</p>
-          </li>
-          <li>
-            <time datetime="2025-03-21">2025-03-21</time>
-            <p>Gcd &amp; Lcm 计算器上线。</p>
-          </li>
         </ol>
       </div>
     </section>
