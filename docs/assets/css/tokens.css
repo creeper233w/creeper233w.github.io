@@ -107,6 +107,9 @@
   --dur-micro: 120ms;
   --dur-short: 220ms;
   --dur-long: 420ms;
+  --stagger: 90ms;
+  --stagger-scroll: 80ms;
+  --reveal-distance: 12px;
   --container: 1440px;
   --gutter: 64px;
   --gap-columns: 32px;
