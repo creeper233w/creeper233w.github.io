@@ -505,11 +505,22 @@ html:not(.js) .theme-toggle {
 }
 
 .footer-copy {
-  display: grid;
-  gap: var(--space-sm);
-  max-width: 65ch;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs);
   font-size: var(--text-sm);
   color: var(--color-muted);
+}
+
+.footer-dot {
+  color: var(--color-rule-2);
+}
+
+.footer-copy time {
+  font-family: var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-cool);
 }
 
 .footer-copy a {

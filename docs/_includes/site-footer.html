@@ -1,0 +1,12 @@
+<!--
+  [INPUT]: 读取 site.updated（_config.yml 手写日期）
+  [OUTPUT]: 输出单行页脚：品牌标记、GitHub 链接、最近更新日期
+  [POS]: _layouts/default.html 的页脚区；三个页面完全一致，不含许可证与构建方式等元信息
+  [PROTOCOL]: Update this header on change, then check AGENTS.md
+-->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <p class="footer-mark">creeper233w <span>/ lab</span></p>
+      <p class="footer-copy"><a href="https://github.com/creeper233w/creeper233w.github.io">GitHub</a><span class="footer-dot" aria-hidden="true">·</span><time datetime="{{ site.updated }}">{{ site.updated }}</time></p>
+    </div>
+  </footer>

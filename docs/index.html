@@ -1,72 +1,14 @@
 ---
-layout: null
+layout: default
 title: "Creeper233w 的实验架"
 description: "一个持续增加小工具和实验的 GitHub Pages 仓库，每个实验都能直接打开。"
 ---
 <!--
-  [INPUT]: 读取 docs/_data/tools.yml、tokens.css、base.css 和 site.css
+  [INPUT]: 读取 docs/_data/tools.yml；骨架与导航来自 layout: default
   [OUTPUT]: 输出实验架、一条示例分解和仓库改动记录
   [POS]: 发布在 / 的首页；只介绍实验，不嵌入任何工具
   [PROTOCOL]: Update this header on change, then check AGENTS.md
 -->
-<!DOCTYPE html>
-<html lang="zh-CN" data-mode="dark">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ page.title | escape }}</title>
-  <meta name="description" content="{{ page.description | escape }}">
-  <link rel="canonical" href="{{ page.url | absolute_url }}">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="{{ page.title | escape }}">
-  <meta property="og:description" content="{{ page.description | escape }}">
-  <meta property="og:url" content="{{ page.url | absolute_url }}">
-  <meta property="og:locale" content="zh_CN">
-  <meta name="twitter:card" content="summary">
-  <meta name="theme-color" content="#1b1d22" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)">
-  <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
-  <link rel="stylesheet" href="{{ '/assets/css/tokens.css' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/css/base.css' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
-  <script>
-    (function () {
-      var root = document.documentElement;
-      root.classList.add('js');
-      try {
-        var saved = localStorage.getItem('theme');
-        var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-        root.dataset.mode = (saved === 'light' || saved === 'dark') ? saved : (prefersLight ? 'light' : 'dark');
-      } catch (error) {
-        root.dataset.mode = 'dark';
-      }
-    })();
-  </script>
-</head>
-<body>
-  <a class="skip" href="#main">跳到正文</a>
-  <header class="site-nav">
-    <div class="container nav-inner">
-      <a class="wordmark" href="{{ '/' | relative_url }}" aria-label="Creeper233w 的实验架首页">
-        <span>creeper233w</span><span class="wordmark-lab"><span class="wordmark-sep">/</span> lab</span>
-      </a>
-      <nav class="nav-links" aria-label="站点导航">
-        <a class="nav-link" href="https://github.com/creeper233w/creeper233w.github.io">GitHub</a>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换到浅色模式">
-          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
-          </svg>
-          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
-          </svg>
-          <span data-theme-label>浅色</span>
-        </button>
-      </nav>
-    </div>
-  </header>
-
-  <main id="main">
     <section class="hero">
       <div class="container hero-inner">
         <div>
@@ -159,18 +101,3 @@ description: "一个持续增加小工具和实验的 GitHub Pages 仓库，每�
         </ol>
       </div>
     </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <p class="footer-mark">creeper233w <span>/ lab</span></p>
-      <div class="footer-copy">
-        <p>用 GitHub Pages 发布，源码在 <a href="https://github.com/creeper233w/creeper233w.github.io">GitHub</a>。站点源目录是 <code>docs/</code>。</p>
-        <p>字体：Host Grotesk 和 Atkinson Hyperlegible Mono，SIL Open Font License。DeepWiki 上有这份仓库的<a href="https://deepwiki.com/creeper233w/creeper233w.github.io/1-repository-overview">自动导读</a>。</p>
-      </div>
-    </div>
-  </footer>
-
-  <script src="{{ '/assets/js/site.js' | relative_url }}" defer></script>
-</body>
-</html>

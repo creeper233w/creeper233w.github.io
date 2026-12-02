@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!--
+  [INPUT]: 读取 _includes/head.html、site-nav.html、site-footer.html，以及 page.styles、page.scripts、page.main_class
+  [OUTPUT]: 输出全站 HTML 骨架，页面只提供正文与 front matter
+  [POS]: docs/ 唯一布局；index.html、404.html、pages/HandMakeGcdLcm.html 都套用它
+  [PROTOCOL]: Update this header on change, then check AGENTS.md
+-->
+<html lang="zh-CN" data-mode="dark">
+<head>
+{% include head.html %}
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+{% include site-nav.html %}
+
+  <main id="main"{% if page.main_class %} class="{{ page.main_class }}"{% endif %}>
+{{ content }}
+  </main>
+
+{% include site-footer.html %}
+
+  <script src="{{ '/assets/js/site.js' | relative_url }}" defer></script>
+  {% for script in page.scripts %}
+  <script type="module" src="{{ '/assets/js/' | append: script | relative_url }}"></script>
+  {% endfor %}
+</body>
+</html>
