@@ -14,5 +14,6 @@ markdown: kramdown
 exclude:
   - AGENTS.md
   - README.md
+  - superpowers
   - assets/AGENTS.md
   - pages/AGENTS.md

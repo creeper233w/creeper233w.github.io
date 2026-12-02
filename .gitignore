@@ -5,3 +5,8 @@ _site/
 node_modules/
 .tmp-*/
 .hallmark/
+
+_site/
+.jekyll-cache/
+.bundle/
+vendor/
