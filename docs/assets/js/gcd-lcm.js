@@ -27,6 +27,7 @@ if (form) {
   var clearButton = document.getElementById('clear');
   var exampleButton = document.getElementById('example');
   var hasResult = false;
+  var renderGeneration = 0;
   var reduceMotion = prefersReducedMotion();
   var STEP_DELAY_MAX = 120;
   var STEP_DELAY_MIN = 45;
@@ -51,6 +52,7 @@ if (form) {
 
   function resetResults(message) {
     hasResult = false;
+    renderGeneration += 1;
     resultPanel.classList.remove('is-revealing');
     gcdOutput.textContent = '-';
     lcmOutput.textContent = '-';
@@ -174,7 +176,12 @@ if (form) {
     return a + ' 和 ' + b + ' 的公共质因数是 ' + factors.join('、') + '。';
   }
 
-  function rollNumber(output, target) {
+  /*
+   * 滚动计数。renderGeneration 让旧动画自己退出：
+   * 结果被重置或重算时递增，仍在飞行中的 rAF 回调发现代数不符即停手，
+   * 否则它会在「输入已改动」之后把旧结果写回来。
+   */
+  function rollNumber(output, target, generation) {
     if (reduceMotion) {
       output.textContent = formatNumber(target);
       return;
@@ -184,6 +191,10 @@ if (form) {
     var duration = 220;
 
     function frame(now) {
+      if (generation !== renderGeneration) {
+        return;
+      }
+
       var t = Math.min(1, (now - start) / duration);
       var eased = 1 - Math.pow(1 - t, 3);
       output.textContent = formatNumber(Math.round(target * eased));
@@ -199,8 +210,9 @@ if (form) {
 
   function render(result, first, second) {
     hasResult = true;
-    rollNumber(gcdOutput, result.gcd);
-    rollNumber(lcmOutput, result.lcm);
+    renderGeneration += 1;
+    rollNumber(gcdOutput, result.gcd, renderGeneration);
+    rollNumber(lcmOutput, result.lcm, renderGeneration);
     resultNote.textContent = buildNote(result, first, second);
     copyButton.disabled = false;
     copyStatus.textContent = '';

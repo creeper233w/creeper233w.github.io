@@ -1,9 +1,11 @@
 /*
- * [INPUT]: 读取各页面内联主题初始化脚本写入的 data-mode、data-theme-toggle 按钮，以及 .hero / [data-reveal-list] 元素
+ * [INPUT]: 读取各页面内联主题初始化脚本写入的 data-mode、data-theme-toggle 按钮，以及 .hero / [data-reveal-list] 元素；导入 motion.js
  * [OUTPUT]: 输出主题切换与持久化、首屏三拍入场、列表滚动入场
- * [POS]: 全站共享行为；每个页面都带 defer 加载它，动效降级判断在 motion.js
+ * [POS]: 全站共享行为；以 type="module" 加载，动效降级统一走 motion.js
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
+
+import { observeReveal } from './motion.js';
 
 (function () {
   var root = document.documentElement;
@@ -45,7 +47,7 @@
 
 /*
  * 首屏入场：四个元素三拍。
- * 计数与标题同拍（index 3 复用 0），保证最后一个元素在 400ms 内落定。
+ * 计数与标题同拍（最后一项复用 0），保证最后一个元素在 400ms 内落定。
  */
 (function () {
   var beats = ['.hero h1', '.hero .lead', '.hero-actions', '.hero-count'];
@@ -67,33 +69,13 @@
 
 /*
  * 列表滚动入场：只在首次进入视口时播放，重复滚动不重播。
- * 错次上限 4，避免条目多时最后一项等太久。
+ * 错次封顶 4，避免条目多时最后一项等太久；无 IntersectionObserver 时由 motion.js 直接揭示。
  */
-(function () {
-  var items = document.querySelectorAll('[data-reveal-list]');
-
-  if (!items.length || !window.IntersectionObserver) {
-    return;
-  }
-
-  var observer = new IntersectionObserver(
-    function (entries) {
-      var revealed = 0;
-
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) {
-          return;
-        }
-        entry.target.style.setProperty('--reveal-index', String(Math.min(revealed, 4)));
-        entry.target.classList.add('is-in');
-        revealed += 1;
-        observer.unobserve(entry.target);
-      });
-    },
-    { threshold: 0.15, rootMargin: '0px 0px -8% 0px' }
-  );
-
-  items.forEach(function (item) {
-    observer.observe(item);
-  });
-})();
+observeReveal(
+  document.querySelectorAll('[data-reveal-list]'),
+  function (element, index) {
+    element.style.setProperty('--reveal-index', String(index));
+    element.classList.add('is-in');
+  },
+  { maxStagger: 4 }
+);

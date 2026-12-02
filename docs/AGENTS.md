@@ -13,6 +13,7 @@ Member list
 - `404.html`: 自定义 404；由 `permalink: /404.html` 固定输出路径，`main_class` 指定 notfound 布局。
 - `pages/`: 实验页面目录；每个实验一个 HTML，通过 front matter 的 `styles`/`scripts` 追加资源。
 - `assets/`: 共享前端资源；包含 CSS、JavaScript、字体和 favicon。
+- `superpowers/`: 实施计划；已被 `_config.yml` 的 exclude 排除，不进入发布产物。
 
 Laws: 完整成员 · 每文件一行 · 父级链接 · 技术术语优先
 

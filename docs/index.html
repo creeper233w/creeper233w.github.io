@@ -21,7 +21,7 @@ description: "一个持续增加小工具和实验的 GitHub Pages 仓库。"
         </div>
         <aside class="hero-count" aria-label="实验总数">
           <p class="hero-count-label" aria-hidden="true">EXPERIMENTS</p>
-          <p class="hero-count-value">{{ experiment_count | prepend: "00" | slice: -2, 2 }}</p>
+          <p class="hero-count-value" aria-label="{{ experiment_count }} 个实验">{% if experiment_count > 99 %}{{ experiment_count }}{% else %}{{ experiment_count | prepend: "00" | slice: -2, 2 }}{% endif %}</p>
         </aside>
       </div>
     </section>

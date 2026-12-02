@@ -306,11 +306,6 @@ html:not(.js) .theme-toggle {
   margin-bottom: var(--space-2xl);
 }
 
-.section-head p {
-  max-width: 46ch;
-  color: var(--color-ink-2);
-}
-
 .tool-list {
   margin: 0;
   padding: 0;
@@ -385,19 +380,6 @@ html:not(.js) .theme-toggle {
   color: var(--color-cool);
 }
 
-.tool-open {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-top: var(--space-md);
-  color: var(--color-ink);
-  font-weight: 500;
-}
-
-.tool-open:hover {
-  text-decoration-color: var(--color-accent);
-}
-
 .site-footer {
   padding-block: var(--space-2xl);
 }
@@ -446,11 +428,6 @@ html:not(.js) .theme-toggle {
   text-decoration-color: var(--color-accent);
 }
 
-.footer-copy code {
-  font-size: 0.95em;
-  color: var(--color-cool);
-}
-
 .notfound {
   display: grid;
   align-content: center;
@@ -482,9 +459,6 @@ html:not(.js) .theme-toggle {
 
 @media (max-width: 60rem) {
   .hero-inner,
-  .section-head,
-  .tool,
-  .log-grid,
   .footer-grid {
     grid-template-columns: minmax(0, 1fr);
   }

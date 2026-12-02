@@ -4,6 +4,7 @@ HTML + CSS + JavaScript + Jekyll (GitHub Pages legacy build)
 <directory>
 docs/ - 发布源与站点内容 (5 个子目录: _data, _includes, _layouts, assets, pages)
 tests/ - Node 测试 (3 个文件: gcd-core.test.mjs, copy-rules.test.mjs, motion.test.mjs)
+specs/ - 设计与实施文档 (2 个文件: 设计文档, 计划副本)；不参与构建
 </directory>
 
 <config>

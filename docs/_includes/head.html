@@ -22,6 +22,9 @@
   <style>
     /* 跨文档过渡：不支持的浏览器忽略此规则，导航照常 */
     @view-transition { navigation: auto; }
+    @media (prefers-reduced-motion: reduce) {
+      @view-transition { navigation: none; }
+    }
   </style>
   <link rel="stylesheet" href="{{ '/assets/css/tokens.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/base.css' | relative_url }}">
