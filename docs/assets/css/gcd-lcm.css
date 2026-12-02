@@ -277,14 +277,39 @@
   text-align: right;
 }
 
+/*
+ * 逐行呈现用可取消的过渡而非 @keyframes：
+ * 改输入时 replaceChildren() 直接移除行，过渡随之中断，不会残留半透明行。
+ */
 .steps-table tbody tr {
-  animation: step-write 420ms var(--ease-out) both;
-  animation-delay: var(--step-delay, 0ms);
+  opacity: 0;
+  transform: translateY(10px);
 }
 
-.steps-table .factor {
-  animation: factor-write 520ms var(--ease-out) both;
+.steps-table tbody tr.is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-long) var(--ease-out),
+    transform var(--dur-long) var(--ease-out);
+  transition-delay: var(--step-delay, 0ms);
+}
+
+.steps-table tbody tr.is-in .factor {
+  animation: factor-write var(--dur-long) var(--ease-out) both;
   animation-delay: calc(var(--step-delay, 0ms) + 60ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steps-table tbody tr {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .steps-table tbody tr.is-in .factor {
+    animation: none;
+  }
 }
 
 .steps-table td:first-child {
@@ -298,17 +323,6 @@
 
 .steps-table .rest {
   color: var(--color-muted);
-}
-
-@keyframes step-write {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @keyframes factor-write {

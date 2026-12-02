@@ -6,6 +6,7 @@
  */
 
 import { computeGcdLcm, formatNumber, parseInput } from './gcd-core.js';
+import { prefersReducedMotion } from './motion.js';
 
 var form = document.getElementById('gcd-form');
 
@@ -26,9 +27,10 @@ if (form) {
   var clearButton = document.getElementById('clear');
   var exampleButton = document.getElementById('example');
   var hasResult = false;
-  var STEP_DELAY_MAX = 180;
+  var reduceMotion = prefersReducedMotion();
+  var STEP_DELAY_MAX = 120;
   var STEP_DELAY_MIN = 45;
-  var STEP_DELAY_TOTAL = 1400;
+  var STEP_DELAY_TOTAL = 900;
 
   function clearFeedback() {
     errorBox.textContent = '';
@@ -95,6 +97,14 @@ if (form) {
 
       row.append(factor, left, right);
       stepsBody.append(row);
+
+      if (reduceMotion) {
+        row.classList.add('is-in');
+      } else {
+        requestAnimationFrame(function () {
+          row.classList.add('is-in');
+        });
+      }
     });
 
     var restRow = document.createElement('tr');
@@ -109,6 +119,14 @@ if (form) {
     restRow.style.setProperty('--step-delay', ((rowCount - 1) * stagger) + 'ms');
     restRow.append(restLabel, restLeft, restRight);
     stepsBody.append(restRow);
+
+    if (reduceMotion) {
+      restRow.classList.add('is-in');
+    } else {
+      requestAnimationFrame(function () {
+        restRow.classList.add('is-in');
+      });
+    }
 
     return { total: rowCount, stagger: stagger };
   }
@@ -156,10 +174,33 @@ if (form) {
     return a + ' 和 ' + b + ' 的公共质因数是 ' + factors.join('、') + '。';
   }
 
+  function rollNumber(output, target) {
+    if (reduceMotion) {
+      output.textContent = formatNumber(target);
+      return;
+    }
+
+    var start = performance.now();
+    var duration = 220;
+
+    function frame(now) {
+      var t = Math.min(1, (now - start) / duration);
+      var eased = 1 - Math.pow(1 - t, 3);
+      output.textContent = formatNumber(Math.round(target * eased));
+
+      if (t < 1) {
+        requestAnimationFrame(frame);
+      }
+    }
+
+    output.textContent = formatNumber(0);
+    requestAnimationFrame(frame);
+  }
+
   function render(result, first, second) {
     hasResult = true;
-    gcdOutput.textContent = formatNumber(result.gcd);
-    lcmOutput.textContent = formatNumber(result.lcm);
+    rollNumber(gcdOutput, result.gcd);
+    rollNumber(lcmOutput, result.lcm);
     resultNote.textContent = buildNote(result, first, second);
     copyButton.disabled = false;
     copyStatus.textContent = '';
