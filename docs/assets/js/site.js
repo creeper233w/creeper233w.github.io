@@ -1,7 +1,7 @@
 /*
- * [INPUT]: 读取各页面内联主题初始化脚本写入的 data-mode，以及 data-theme-toggle 按钮
- * [OUTPUT]: 输出主题切换、localStorage 持久化和按钮动作文案
- * [POS]: 全站共享行为；每个页面都带 defer 加载它
+ * [INPUT]: 读取各页面内联主题初始化脚本写入的 data-mode、data-theme-toggle 按钮，以及 .hero / [data-reveal-list] 元素
+ * [OUTPUT]: 输出主题切换与持久化、首屏三拍入场、列表滚动入场
+ * [POS]: 全站共享行为；每个页面都带 defer 加载它，动效降级判断在 motion.js
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 

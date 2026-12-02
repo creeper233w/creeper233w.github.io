@@ -1,7 +1,7 @@
 /*
- * [INPUT]: 导入 gcd-core.js，并读取 pages/HandMakeGcdLcm.html 中的计算器元素
- * [OUTPUT]: 输出校验提示、结果读数、复制动作、步骤表及逐行呈现
- * [POS]: 计算器的 DOM 适配器；全部算术都在 gcd-core.js 中
+ * [INPUT]: 导入 gcd-core.js 与 motion.js，并读取 pages/HandMakeGcdLcm.html 中的计算器元素
+ * [OUTPUT]: 输出校验提示、数字滚动、复制动作、步骤表及可打断的逐行呈现
+ * [POS]: 计算器的 DOM 适配器；全部算术都在 gcd-core.js 中，动效降级判断在 motion.js
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 

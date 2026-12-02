@@ -1,7 +1,7 @@
 /*
  * [INPUT]: 读取 tokens.css 和 base.css
- * [OUTPUT]: 输出站点框架、按钮、首页主视觉、实验架、记录带、页脚和 404 样式
- * [POS]: index.html、404.html 和 pages/HandMakeGcdLcm.html 共用的页面层
+ * [OUTPUT]: 输出导航材质、按钮、首屏与实验计数、入场与滚动揭示、实验架、页脚和 404 样式
+ * [POS]: 三页共用的页面层；入场初始态只在 .js 下生效，禁用脚本时内容直接可见
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 

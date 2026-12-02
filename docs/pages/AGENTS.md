@@ -3,7 +3,7 @@
 
 Member list
 
-- `HandMakeGcdLcm.html`: 实验 01；参数输入、结果读数、复制结果和公共质因数步骤表，加载 `gcd-lcm.css` 与 `gcd-lcm.js`。
+- `HandMakeGcdLcm.html`: 实验 01；参数输入、结果读数、复制结果和公共质因数步骤表。front matter 的 `styles`/`scripts` 加载 `gcd-lcm.css` 与 `gcd-lcm.js`，h1 带 `view-transition-name: tool-title-01`。
 
 Laws: 完整成员 · 每文件一行 · 父级链接 · 技术术语优先
 
