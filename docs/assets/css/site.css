@@ -267,9 +267,6 @@ html:not(.js) .theme-toggle {
 }
 
 .tool {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
-  gap: var(--gap-columns);
   padding-block: var(--space-xl);
   border-bottom: var(--rule-hair) solid var(--color-rule);
 }
@@ -347,85 +344,6 @@ html:not(.js) .theme-toggle {
 
 .tool-open:hover {
   text-decoration-color: var(--color-accent);
-}
-
-.tool-record {
-  align-self: start;
-  padding: var(--space-lg);
-  border: var(--rule-hair) solid var(--color-rule);
-  border-radius: var(--radius-card);
-  background: var(--color-paper-2);
-}
-
-.record-head {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-md);
-  font-size: var(--text-sm);
-  color: var(--color-muted);
-}
-
-.record-head span:last-child {
-  font-family: var(--font-outlier);
-  color: var(--color-cool);
-  white-space: nowrap;
-}
-
-.record-table {
-  width: 100%;
-  margin-top: var(--space-md);
-  border-collapse: collapse;
-  font-family: var(--font-outlier);
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.record-table th {
-  padding: 0 0 var(--space-xs);
-  border-bottom: var(--rule-hair) solid var(--color-rule-2);
-  font-family: var(--font-body);
-  font-weight: 400;
-  color: var(--color-muted);
-  text-align: right;
-}
-
-.record-table th:first-child,
-.record-table td:first-child {
-  text-align: left;
-}
-
-.record-table td {
-  padding: var(--space-xs) 0;
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-  color: var(--color-ink-2);
-  text-align: right;
-}
-
-.record-factor {
-  color: var(--color-accent);
-}
-
-.record-rest td {
-  padding-top: var(--space-sm);
-  border-bottom: 0;
-  color: var(--color-muted);
-}
-
-.record-sum {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-md);
-  margin-top: var(--space-md);
-  padding-top: var(--space-sm);
-  border-top: var(--rule-hair) solid var(--color-rule-2);
-  font-family: var(--font-outlier);
-  font-size: var(--text-sm);
-  color: var(--color-muted);
-}
-
-.record-sum b {
-  color: var(--color-cool);
-  font-weight: 500;
 }
 
 .tool-empty {
@@ -581,14 +499,6 @@ html:not(.js) .theme-toggle {
     border-left: 0;
   }
 
-  .tool {
-    gap: var(--space-lg);
-  }
-
-  .tool-record {
-    max-width: 32rem;
-  }
-
   .nav-inner {
     min-height: 64px;
   }
@@ -627,10 +537,6 @@ html:not(.js) .theme-toggle {
 
   .tool-number {
     padding-top: 0;
-  }
-
-  .tool-record {
-    padding: var(--space-md);
   }
 
   .log-list li {

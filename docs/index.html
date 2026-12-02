@@ -53,25 +53,6 @@ description: "一个持续增加小工具和实验的 GitHub Pages 仓库，每�
                 <a class="tool-open" href="{{ tool.url | relative_url }}">打开实验</a>
               </div>
             </div>
-            <aside class="tool-record" aria-label="示例计算">
-              <div class="record-head">
-                <span>示例 {{ tool.example.a }} 和 {{ tool.example.b }}</span>
-                <span>GCD / LCM</span>
-              </div>
-              <table class="record-table">
-                <caption class="visually-hidden">{{ tool.title | escape }} 对 {{ tool.example.a }} 和 {{ tool.example.b }} 的公共质因数分解</caption>
-                <thead>
-                  <tr><th scope="col">质因数</th><th scope="col">第一个数</th><th scope="col">第二个数</th></tr>
-                </thead>
-                <tbody>
-                  {% for step in tool.example.steps %}
-                  <tr><td><span class="record-factor">{{ step.factor }}</span></td><td>{{ step.a }}</td><td>{{ step.b }}</td></tr>
-                  {% endfor %}
-                  <tr class="record-rest"><td>余下</td><td>{{ tool.example.rest_a }}</td><td>{{ tool.example.rest_b }}</td></tr>
-                </tbody>
-              </table>
-              <div class="record-sum"><span>GCD <b>{{ tool.example.gcd }}</b></span><span>LCM <b>{{ tool.example.lcm }}</b></span></div>
-            </aside>
           </li>
           {% endfor %}
         </ol>
