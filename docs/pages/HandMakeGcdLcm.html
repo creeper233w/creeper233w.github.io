@@ -24,11 +24,6 @@ scripts:
           <h1 style="view-transition-name: tool-title-01">Gcd &amp; Lcm</h1>
           <p class="lead">输入两个非负整数，按公共质因数逐次约分，得到最大公约数和最小公倍数。</p>
         </div>
-        <dl class="tool-spec">
-          <div><dt>实验</dt><dd>01</dd></div>
-          <div><dt>类型</dt><dd>数论</dd></div>
-          <div><dt>状态</dt><dd>可用</dd></div>
-        </dl>
       </header>
 
       <div class="calc-grid">
@@ -53,7 +48,7 @@ scripts:
             <p class="form-error" id="form-error" role="alert"></p>
             <p class="calc-hint" id="calc-hint">支持 0 和正整数。输入两个数后按回车也能计算。</p>
           </form>
-          <noscript><p class="calc-hint">这个计算器需要 JavaScript 才能计算。</p></noscript>
+          <noscript><p class="calc-hint">Bro，你把 JavaScript 禁用了，这里要用的。</p></noscript>
         </section>
 
         <section class="panel result-panel" id="result-panel" aria-labelledby="result-heading">
@@ -93,7 +88,7 @@ scripts:
         <div class="explain-copy">
           <p>最大公约数用欧几里得算法求，步骤表把公共质因数逐个除出来，方便核对。</p>
           <p>最小公倍数等于两数之积除以最大公约数。0 与 n 的最大公约数是 n，最小公倍数是 0；0 与 0 都记为 0。</p>
-          <p>输入上限是 JavaScript 的安全整数，也就是 <code>9,007,199,254,740,991</code>。</p>
+          <p>输入上限是 <code>9,007,199,254,740,991</code>。</p>
         </div>
       </section>
     </div>

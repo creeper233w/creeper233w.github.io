@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
-var BANNED = ['免登录', '无后端', '纯静态', '不需要登录'];
+var BANNED = ['免登录', '无后端', '纯静态', '不需要登录', '安全整数'];
 var files = globSync('docs/**/*.{html,yml}', {
   exclude: function (path) {
     return path.includes('_site') || path.includes('superpowers');

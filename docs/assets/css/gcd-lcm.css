@@ -11,7 +11,6 @@
 
 /* 小字层：与 site.css 同一规则，作用于计算器页的 ≤ --text-sm 文本 */
 .breadcrumb,
-.tool-spec dt,
 .calc-hint,
 .form-error,
 .steps-note,
@@ -44,10 +43,6 @@
 }
 
 .tool-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
-  gap: var(--gap-columns);
-  align-items: end;
   padding-block: var(--space-2xl) var(--space-xl);
   border-bottom: var(--rule-hair) solid var(--color-rule);
 }
@@ -61,33 +56,6 @@
   max-width: 46ch;
   margin-top: var(--space-md);
   color: var(--color-ink-2);
-}
-
-.tool-spec {
-  display: grid;
-  gap: var(--space-sm);
-  margin: 0;
-}
-
-.tool-spec > div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-md);
-  padding-bottom: var(--space-xs);
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-}
-
-.tool-spec dt {
-  font-size: var(--text-sm);
-  color: var(--color-muted);
-}
-
-.tool-spec dd {
-  margin: 0;
-  font-family: var(--font-outlier);
-  font-size: var(--text-sm);
-  color: var(--color-cool);
-  text-align: right;
 }
 
 .calc-grid {
@@ -377,19 +345,11 @@
 }
 
 @media (max-width: 60rem) {
-  .tool-head,
   .calc-grid,
   .explain {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .tool-head {
-    align-items: start;
-  }
-
-  .tool-spec {
-    max-width: 28rem;
-  }
 
   .explain {
     gap: var(--space-lg);

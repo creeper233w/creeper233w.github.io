@@ -74,7 +74,7 @@ if (form) {
     var messages = {
       empty: '请填写' + label + '。',
       digits: label + '只能包含数字，不要小数点、逗号或符号。',
-      range: label + '超出安全整数范围，请不超过 9,007,199,254,740,991。'
+      range: label + '超出上限，请不超过 9,007,199,254,740,991。'
     };
 
     return { ok: false, message: messages[parsed.reason], input: input };
@@ -249,7 +249,7 @@ if (form) {
 
     var result = computeGcdLcm(first.value, second.value);
     if (!result.ok) {
-      showError('最小公倍数超出安全整数范围，换一组小一点的数。', null, '这组输入暂时算不了。');
+      showError('最小公倍数超出上限，换一组小一点的数。', null, '这组输入暂时算不了。');
       return;
     }
 
