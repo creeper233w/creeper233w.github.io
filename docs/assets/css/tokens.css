@@ -107,6 +107,9 @@
   --dur-micro: 120ms;
   --dur-short: 220ms;
   --dur-long: 420ms;
+  --stagger: 90ms;
+  --stagger-scroll: 80ms;
+  --reveal-distance: 12px;
   --container: 1440px;
   --gutter: 64px;
   --gap-columns: 32px;
@@ -149,6 +152,9 @@
   --rule-hair: 1px;
   --shadow-card: none;
   --tracking-display: -0.03em;
+  --tracking-title: -0.015em;
+  --tracking-body: 0;
+  --tracking-small: 0.01em;
   --display-weight: 500;
 }
 

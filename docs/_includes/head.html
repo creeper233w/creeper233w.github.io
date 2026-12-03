@@ -1,0 +1,47 @@
+<!--
+  [INPUT]: 读取 page.title、page.description、page.url、page.styles
+  [OUTPUT]: 输出 meta、OG、主题色、三张基础样式表与页面附加样式表，以及主题初始化内联脚本
+  [POS]: _layouts/default.html 的 <head> 内容；三个页面共用，差异由 front matter 的 styles 决定
+  [PROTOCOL]: Update this header on change, then check AGENTS.md
+-->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | escape }}</title>
+  <meta name="description" content="{{ page.description | escape }}">
+  {% if page.permalink == "/404.html" %}<meta name="robots" content="noindex">{% endif %}
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page.title | escape }}">
+  <meta property="og:description" content="{{ page.description | escape }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#1b1d22" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
+  <style>
+    /* 跨文档过渡：不支持的浏览器忽略此规则，导航照常 */
+    @view-transition { navigation: auto; }
+    @media (prefers-reduced-motion: reduce) {
+      @view-transition { navigation: none; }
+    }
+  </style>
+  <link rel="stylesheet" href="{{ '/assets/css/tokens.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/base.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+  {% for style in page.styles %}
+  <link rel="stylesheet" href="{{ '/assets/css/' | append: style | relative_url }}">
+  {% endfor %}
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
+      try {
+        var saved = localStorage.getItem('theme');
+        var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+        root.dataset.mode = (saved === 'light' || saved === 'dark') ? saved : (prefersLight ? 'light' : 'dark');
+      } catch (error) {
+        root.dataset.mode = 'dark';
+      }
+    })();
+  </script>

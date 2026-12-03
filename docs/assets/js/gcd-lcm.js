@@ -1,11 +1,12 @@
 /*
- * [INPUT]: 导入 gcd-core.js，并读取 pages/HandMakeGcdLcm.html 中的计算器元素
- * [OUTPUT]: 输出校验提示、结果读数、复制动作、步骤表及逐行呈现
- * [POS]: 计算器的 DOM 适配器；全部算术都在 gcd-core.js 中
+ * [INPUT]: 导入 gcd-core.js 与 motion.js，并读取 pages/HandMakeGcdLcm.html 中的计算器元素
+ * [OUTPUT]: 输出校验提示、数字滚动、复制动作、步骤表及可打断的逐行呈现
+ * [POS]: 计算器的 DOM 适配器；全部算术都在 gcd-core.js 中，动效降级判断在 motion.js
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 
 import { computeGcdLcm, formatNumber, parseInput } from './gcd-core.js';
+import { prefersReducedMotion } from './motion.js';
 
 var form = document.getElementById('gcd-form');
 
@@ -26,9 +27,11 @@ if (form) {
   var clearButton = document.getElementById('clear');
   var exampleButton = document.getElementById('example');
   var hasResult = false;
-  var STEP_DELAY_MAX = 180;
+  var renderGeneration = 0;
+  var reduceMotion = prefersReducedMotion();
+  var STEP_DELAY_MAX = 120;
   var STEP_DELAY_MIN = 45;
-  var STEP_DELAY_TOTAL = 1400;
+  var STEP_DELAY_TOTAL = 900;
 
   function clearFeedback() {
     errorBox.textContent = '';
@@ -49,6 +52,7 @@ if (form) {
 
   function resetResults(message) {
     hasResult = false;
+    renderGeneration += 1;
     resultPanel.classList.remove('is-revealing');
     gcdOutput.textContent = '-';
     lcmOutput.textContent = '-';
@@ -95,6 +99,14 @@ if (form) {
 
       row.append(factor, left, right);
       stepsBody.append(row);
+
+      if (reduceMotion) {
+        row.classList.add('is-in');
+      } else {
+        requestAnimationFrame(function () {
+          row.classList.add('is-in');
+        });
+      }
     });
 
     var restRow = document.createElement('tr');
@@ -109,6 +121,14 @@ if (form) {
     restRow.style.setProperty('--step-delay', ((rowCount - 1) * stagger) + 'ms');
     restRow.append(restLabel, restLeft, restRight);
     stepsBody.append(restRow);
+
+    if (reduceMotion) {
+      restRow.classList.add('is-in');
+    } else {
+      requestAnimationFrame(function () {
+        restRow.classList.add('is-in');
+      });
+    }
 
     return { total: rowCount, stagger: stagger };
   }
@@ -156,10 +176,43 @@ if (form) {
     return a + ' 和 ' + b + ' 的公共质因数是 ' + factors.join('、') + '。';
   }
 
+  /*
+   * 滚动计数。renderGeneration 让旧动画自己退出：
+   * 结果被重置或重算时递增，仍在飞行中的 rAF 回调发现代数不符即停手，
+   * 否则它会在「输入已改动」之后把旧结果写回来。
+   */
+  function rollNumber(output, target, generation) {
+    if (reduceMotion) {
+      output.textContent = formatNumber(target);
+      return;
+    }
+
+    var start = performance.now();
+    var duration = 220;
+
+    function frame(now) {
+      if (generation !== renderGeneration) {
+        return;
+      }
+
+      var t = Math.min(1, (now - start) / duration);
+      var eased = 1 - Math.pow(1 - t, 3);
+      output.textContent = formatNumber(Math.round(target * eased));
+
+      if (t < 1) {
+        requestAnimationFrame(frame);
+      }
+    }
+
+    output.textContent = formatNumber(0);
+    requestAnimationFrame(frame);
+  }
+
   function render(result, first, second) {
     hasResult = true;
-    gcdOutput.textContent = formatNumber(result.gcd);
-    lcmOutput.textContent = formatNumber(result.lcm);
+    renderGeneration += 1;
+    rollNumber(gcdOutput, result.gcd, renderGeneration);
+    rollNumber(lcmOutput, result.lcm, renderGeneration);
     resultNote.textContent = buildNote(result, first, second);
     copyButton.disabled = false;
     copyStatus.textContent = '';
