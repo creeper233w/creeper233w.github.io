@@ -1,13 +1,16 @@
 # [INPUT]: 为 docs/pages/ 下每个已发布实验维护一条记录
 # [OUTPUT]: 输出 docs/index.html 按顺序遍历的实验清单
-# [POS]: 首页实验清单的唯一数据源；只保留通用字段，不含任何特定实验的算法数据
+# [POS]: 首页实验清单的唯一数据源；只保留通用字段，highlight 指定需要强调的标签
 # [PROTOCOL]: Update this header on change, then check AGENTS.md
 
 - number: "01"
   title: "Gcd & Lcm"
   url: "/pages/HandMakeGcdLcm.html"
-  summary: "输入两个非负整数，按公共质因数逐次约分，得到最大公约数和最小公倍数。"
+  summary: "输入两个非负整数，并使用你不知道哪个学期学到的手动分解法按公共质因数逐次约分，得到最大公约数和最小公倍数。"
   tags:
     - "数论"
-    - "手动步骤"
+    - "计算"
+    - "短除法"
+    - "PEP五年级下"
+  highlight: "PEP五年级下"
   status: "可用"

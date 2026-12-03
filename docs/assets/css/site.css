@@ -266,14 +266,6 @@ html:not(.js) .theme-toggle {
   color: var(--color-ink-2);
 }
 
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-lg);
-  margin-top: var(--space-xl);
-}
-
 .hero-count {
   border-left: var(--rule-hair) solid var(--color-rule);
   padding-left: var(--space-xl);
@@ -378,6 +370,41 @@ html:not(.js) .theme-toggle {
   border-color: var(--color-cool-soft);
   background: var(--color-cool-soft);
   color: var(--color-cool);
+}
+
+/* 强调标签：渐变描边 + 外发光。减少动效时 base.css 会压掉动画，保留静态渐变。 */
+.tag--rainbow {
+  position: relative;
+  z-index: 0;
+  border-color: transparent;
+  background-image:
+    linear-gradient(var(--color-paper-2), var(--color-paper-2)),
+    var(--spectrum);
+  background-clip: padding-box, border-box;
+  background-origin: border-box;
+  background-size: 100% 100%, 300% 100%;
+  background-repeat: no-repeat;
+  color: var(--color-ink);
+  animation: rainbow-shift 3.2s linear infinite;
+}
+
+.tag--rainbow::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: inherit;
+  background-image: var(--spectrum);
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  filter: blur(7px);
+  opacity: 0.65;
+  animation: rainbow-shift 3.2s linear infinite;
+}
+
+@keyframes rainbow-shift {
+  from { background-position: 0 0, 0% 50%; }
+  to { background-position: 0 0, 300% 50%; }
 }
 
 .site-footer {

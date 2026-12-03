@@ -24,6 +24,10 @@ Avoid unnecessary secondary labels and descriptions. Let the layout do the expla
 判断方法：删掉这句话，读者是否仍然看得懂？看得懂就删。
 </copy>
 
+<process>
+新增实验时，先写好 summary 与 tags，交作者确认再加进 tools.yml 并上线。
+</process>
+
 Laws: 最小 · 稳定 · 可导航 · 版本准确
 
 [PROTOCOL]: Update this header on change, then check AGENTS.md

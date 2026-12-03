@@ -22,7 +22,7 @@ scripts:
       <header class="tool-head">
         <div>
           <h1 style="view-transition-name: tool-title-01">Gcd &amp; Lcm</h1>
-          <p class="lead">输入两个非负整数，按公共质因数逐次约分，得到最大公约数和最小公倍数。</p>
+          <p class="lead">输入两个非负整数，并使用你不知道哪个学期学到的手动分解法按公共质因数逐次约分，得到最大公约数和最小公倍数。</p>
         </div>
       </header>
 
@@ -48,7 +48,7 @@ scripts:
             <p class="form-error" id="form-error" role="alert"></p>
             <p class="calc-hint" id="calc-hint">支持 0 和正整数。输入两个数后按回车也能计算。</p>
           </form>
-          <noscript><p class="calc-hint">Bro，你把 JavaScript 禁用了，这里要用的。</p></noscript>
+          <noscript><p class="calc-hint">Bro 你怎么把 JavaScript 禁用了这里要用的</p></noscript>
         </section>
 
         <section class="panel result-panel" id="result-panel" aria-labelledby="result-heading">
@@ -86,6 +86,37 @@ scripts:
       <section class="explain" aria-labelledby="explain-heading">
         <h2 id="explain-heading">怎么算的</h2>
         <div class="explain-copy">
+          <section class="method" aria-labelledby="method-gcd">
+            <h3 id="method-gcd">最大公约数</h3>
+            <p class="formula">24 = 2 × 2 × 2 × 3</p>
+            <p class="formula">36 = 2 × 2 × 3 × 3</p>
+            <table class="division">
+              <caption class="visually-hidden">24 和 36 的短除法分解</caption>
+              <tbody>
+                <tr><th scope="row">2</th><td>24</td><td>36</td></tr>
+                <tr><th scope="row">2</th><td>12</td><td>18</td></tr>
+                <tr><th scope="row">3</th><td>6</td><td>9</td></tr>
+                <tr><td></td><td>2</td><td>3</td></tr>
+              </tbody>
+            </table>
+            <p class="method-result">24 和 36 的最大公约数：2 × 2 × 3 = 12，记作 (24, 36) = 12。</p>
+          </section>
+
+          <section class="method" aria-labelledby="method-lcm">
+            <h3 id="method-lcm">最小公倍数</h3>
+            <p class="formula">60 = 2 × 2 × 3 × 5</p>
+            <p class="formula">42 = 2 × 3 × 7</p>
+            <table class="division">
+              <caption class="visually-hidden">60 和 42 的短除法分解</caption>
+              <tbody>
+                <tr><th scope="row">2</th><td>60</td><td>42</td></tr>
+                <tr><th scope="row">3</th><td>30</td><td>21</td></tr>
+                <tr><td></td><td>10</td><td>7</td></tr>
+              </tbody>
+            </table>
+            <p class="method-result">60 和 42 的最小公倍数：2 × 3 × 10 × 7 = 420，记作 [60, 42] = 420。</p>
+          </section>
+
           <p>最大公约数用欧几里得算法求，步骤表把公共质因数逐个除出来，方便核对。</p>
           <p>最小公倍数等于两数之积除以最大公约数。0 与 n 的最大公约数是 n，最小公倍数是 0；0 与 0 都记为 0。</p>
           <p>输入上限是 <code>9,007,199,254,740,991</code>。</p>

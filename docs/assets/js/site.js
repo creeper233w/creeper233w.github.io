@@ -46,21 +46,25 @@ import { observeReveal } from './motion.js';
 })();
 
 /*
- * 首屏入场：四个元素三拍。
- * 计数与标题同拍（最后一项复用 0），保证最后一个元素在 400ms 内落定。
+ * 首屏入场：标题与实验计数同拍，引导句错后一拍。
+ * 显式写拍号，避免增删元素时错次被隐式改变。
  */
 (function () {
-  var beats = ['.hero h1', '.hero .lead', '.hero-actions', '.hero-count'];
+  var beats = [
+    ['.hero h1', 0],
+    ['.hero .lead', 1],
+    ['.hero-count', 0]
+  ];
 
-  beats.forEach(function (selector, index) {
-    var element = document.querySelector(selector);
+  beats.forEach(function (beat) {
+    var element = document.querySelector(beat[0]);
 
     if (!element) {
       return;
     }
 
     element.setAttribute('data-reveal', '');
-    element.style.setProperty('--reveal-index', String(index === 3 ? 0 : index));
+    element.style.setProperty('--reveal-index', String(beat[1]));
     requestAnimationFrame(function () {
       element.classList.add('is-in');
     });

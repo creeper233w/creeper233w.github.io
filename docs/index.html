@@ -5,7 +5,7 @@ description: "随手丢点想法和小工具。"
 ---
 <!--
   [INPUT]: 读取 docs/_data/tools.yml；骨架与导航来自 layout: default
-  [OUTPUT]: 输出首屏（标题、引导句、入口、实验计数）与实验列表
+  [OUTPUT]: 输出首屏（标题、引导句、实验计数）与实验列表
   [POS]: 发布在 / 的首页；只介绍实验，不嵌入任何工具，不放仓库元信息
   [PROTOCOL]: Update this header on change, then check AGENTS.md
 -->
@@ -15,9 +15,6 @@ description: "随手丢点想法和小工具。"
         <div>
           <h1>Random Repo Page</h1>
           <p class="lead">放点随时冒出来的想法。</p>
-          <div class="hero-actions">
-            <a class="btn btn--primary" href="#tools">看实验</a>
-          </div>
         </div>
         <aside class="hero-count" aria-label="实验总数">
           <p class="hero-count-label" aria-hidden="true">TOTAL</p>
@@ -41,7 +38,7 @@ description: "随手丢点想法和小工具。"
                 <p>{{ tool.summary | escape }}</p>
                 <ul class="tags" aria-label="标签">
                   {% for tag in tool.tags %}
-                  <li class="tag">{{ tag | escape }}</li>
+                  <li class="tag{% if tag == tool.highlight %} tag--rainbow{% endif %}">{{ tag | escape }}</li>
                   {% endfor %}
                   <li class="tag tag--live">{{ tool.status | escape }}</li>
                 </ul>

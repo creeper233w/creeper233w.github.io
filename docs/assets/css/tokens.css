@@ -151,6 +151,8 @@
   --radius-pill: 6px;
   --rule-hair: 1px;
   --shadow-card: none;
+  --spectrum: linear-gradient(90deg, oklch(65% 0.25 25), oklch(78% 0.2 70), oklch(88% 0.2 105), oklch(75% 0.22 150), oklch(72% 0.18 220), oklch(62% 0.24 290), oklch(65% 0.25 25));
+  --spectrum-glow: oklch(72% 0.22 300 / 0.55);
   --tracking-display: -0.03em;
   --tracking-title: -0.015em;
   --tracking-body: 0;
