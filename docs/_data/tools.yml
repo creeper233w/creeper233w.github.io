@@ -1,6 +1,6 @@
 # [INPUT]: 为 docs/pages/ 下每个已发布实验维护一条记录
 # [OUTPUT]: 输出 docs/index.html 按顺序遍历的实验清单
-# [POS]: 实验架的唯一数据源；只保留通用字段，不含任何特定实验的算法数据
+# [POS]: 首页实验清单的唯一数据源；只保留通用字段，不含任何特定实验的算法数据
 # [PROTOCOL]: Update this header on change, then check AGENTS.md
 
 - number: "01"

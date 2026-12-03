@@ -3,7 +3,7 @@
 # [POS]: 发布站点的 Jekyll 根；始终位于 docs/ 源目录内
 # [PROTOCOL]: Update this header on change, then check AGENTS.md
 
-title: "Creeper233w 的实验架"
+title: "Random Repo Page"
 description: "一个持续增加小工具和实验的 GitHub Pages 仓库。"
 url: "https://creeper233w.github.io"
 baseurl: ""

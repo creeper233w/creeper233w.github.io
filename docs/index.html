@@ -20,7 +20,7 @@ description: "随手丢点想法和小工具。"
           </div>
         </div>
         <aside class="hero-count" aria-label="实验总数">
-          <p class="hero-count-label" aria-hidden="true">EXPERIMENTS</p>
+          <p class="hero-count-label" aria-hidden="true">TOTAL</p>
           <p class="hero-count-value" aria-label="{{ experiment_count }} 个实验">{% if experiment_count > 99 %}{{ experiment_count }}{% else %}{{ experiment_count | prepend: "00" | slice: -2, 2 }}{% endif %}</p>
         </aside>
       </div>
@@ -29,7 +29,7 @@ description: "随手丢点想法和小工具。"
     <section class="tools" id="tools" aria-labelledby="tools-heading">
       <div class="container">
         <div class="section-head">
-          <h2 id="tools-heading">实验架</h2>
+          <h2 id="tools-heading">Experiments</h2>
         </div>
         <ol class="tool-list">
           {% for tool in site.data.tools %}
