@@ -366,12 +366,6 @@ html:not(.js) .theme-toggle {
   white-space: nowrap;
 }
 
-.tag--live {
-  border-color: var(--color-cool-soft);
-  background: var(--color-cool-soft);
-  color: var(--color-cool);
-}
-
 /* 强调标签：渐变描边 + 外发光。减少动效时 base.css 会压掉动画，保留静态渐变。 */
 .tag--rainbow {
   position: relative;

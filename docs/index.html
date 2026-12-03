@@ -40,7 +40,6 @@ description: "随手丢点想法和小工具。"
                   {% for tag in tool.tags %}
                   <li class="tag{% if tag == tool.highlight %} tag--rainbow{% endif %}">{{ tag | escape }}</li>
                   {% endfor %}
-                  <li class="tag tag--live">{{ tool.status | escape }}</li>
                 </ul>
               </div>
             </div>
