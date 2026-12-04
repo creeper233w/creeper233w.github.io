@@ -184,8 +184,25 @@ if (stageGrid) {
     return { article: article, glyphs: glyphs };
   }
 
+  function getDensityTier(count) {
+    if (count <= 1) {
+      return 'solo';
+    }
+    if (count <= 4) {
+      return 'comfy';
+    }
+    if (count <= 8) {
+      return 'compact';
+    }
+    if (count <= 16) {
+      return 'dense';
+    }
+    return 'micro';
+  }
+
   function renderStage(animateAll, onlyCardId) {
     stageGrid.dataset.count = String(cards.length);
+    stageGrid.dataset.density = getDensityTier(cards.length);
     stageGrid.replaceChildren();
 
     cards.forEach(function (card, index) {
