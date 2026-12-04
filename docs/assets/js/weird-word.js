@@ -1,33 +1,25 @@
 /*
- * [INPUT]: 导入 weird-word-core.js 与 motion.js，读取 pages/WeirdWordGen.html 中的舞台与工坊元素
- * [OUTPUT]: 输出配置持久化、槽位滚动落锁、同槽位共振、锁定/单卡重抽、剪贴板复制与工坊控制逻辑
- * [POS]: Weird Words 实验页的 DOM 适配器；构词与解析均委托 weird-word-core.js，降级判断走 motion.js
+ * [INPUT]: 导入 weird-word-core.js、weird-word-workshop.js 与 motion.js，读取 pages/WeirdWordGen.html 舞台元素
+ * [OUTPUT]: 输出舞台卡片渲染、锁定与单卡重抽、剪贴板复制、空格快捷键与初始渲染；透传 createSlotAnimator
+ * [POS]: Weird Words 实验页的入口控制器；串联纯引擎、工坊与槽位滚轮动效
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 
+import { generateBatch, templateNeedsChars } from './weird-word-core.js';
 import {
-  DEFAULT_CHARS,
-  DEFAULT_CONFIG,
-  DEFAULT_PHRASES,
-  extractCharsFromPhrases,
-  generateBatch,
-  parseCharsInput,
-  parsePhrasesInput,
-  tokenizeTemplate,
-  validateTemplate
-} from './weird-word-core.js';
+  bindWorkshopController,
+  clampCount,
+  createSlotAnimator,
+  loadConfig,
+  saveConfig
+} from './weird-word-workshop.js';
 import { prefersReducedMotion } from './motion.js';
+
+export { createSlotAnimator } from './weird-word-workshop.js';
 
 var stageGrid = document.getElementById('stage-grid');
 
 if (stageGrid) {
-  var STORAGE_KEY = 'weird-word-config-v1';
-  var MAX_COUNT = 24;
-  var ROLL_FRAME_MS = 45;
-  var LOCK_BASE_MS = 220;
-  var LOCK_SLOT_STAGGER_MS = 65;
-  var LOCK_CARD_STAGGER_MS = 45;
-
   var rollBtn = document.getElementById('roll-btn');
   var copyAllBtn = document.getElementById('copy-all-btn');
   var stageStatus = document.getElementById('stage-status');
@@ -36,141 +28,22 @@ if (stageGrid) {
   var countPills = countGroup.querySelectorAll('[data-count]');
   var countInput = document.getElementById('count-input');
 
-  var workshopToggle = document.getElementById('workshop-toggle');
-  var workshopPanel = document.getElementById('workshop-panel');
-
-  var templateForm = document.getElementById('template-add-form');
-  var templateInput = document.getElementById('template-input');
-  var templateError = document.getElementById('template-error');
-  var templatePreview = document.getElementById('template-preview');
-  var templateList = document.getElementById('template-list');
-  var presetButtons = document.querySelectorAll('[data-preset-pattern]');
-
-  var charCountEl = document.getElementById('char-count');
-  var charsForm = document.getElementById('chars-add-form');
-  var charsInput = document.getElementById('chars-input');
-  var charsChips = document.getElementById('chars-chips');
-  var charsResetBtn = document.getElementById('chars-reset-btn');
-  var charsClearBtn = document.getElementById('chars-clear-btn');
-
-  var phraseCountEl = document.getElementById('phrase-count');
-  var phrasesForm = document.getElementById('phrases-add-form');
-  var phrasesInput = document.getElementById('phrases-input');
-  var phrasesChips = document.getElementById('phrases-chips');
-  var phrasesSyncBtn = document.getElementById('phrases-sync-btn');
-  var phrasesResetBtn = document.getElementById('phrases-reset-btn');
-
-  var chanceSlider = document.getElementById('phrase-chance');
-  var chanceValue = document.getElementById('phrase-chance-value');
-  var preventClusterCheck = document.getElementById('prevent-cluster');
-  var resetAllBtn = document.getElementById('reset-all-btn');
-
   var reduceMotion = prefersReducedMotion();
   var config = loadConfig();
   var cards = [];
   var nextCardId = 1;
   var statusTimer = 0;
 
-  function cloneDefaultConfig() {
-    return {
-      chars: DEFAULT_CONFIG.chars.slice(),
-      phrases: DEFAULT_CONFIG.phrases.slice(),
-      templates: DEFAULT_CONFIG.templates.map(function (item) {
-        return { pattern: item.pattern, enabled: item.enabled };
-      }),
-      count: DEFAULT_CONFIG.count,
-      phraseChance: DEFAULT_CONFIG.phraseChance,
-      preventCluster: DEFAULT_CONFIG.preventCluster
-    };
-  }
-
-  function clampCount(raw) {
-    var value = Math.floor(Number(raw));
-    if (!Number.isFinite(value) || value < 1) {
-      return 1;
-    }
-    return Math.min(MAX_COUNT, value);
-  }
-
-  function sanitizeConfig(raw) {
-    var fallback = cloneDefaultConfig();
-    if (!raw || typeof raw !== 'object') {
-      return fallback;
-    }
-
-    var chars = Array.isArray(raw.chars)
-      ? parseCharsInput(raw.chars.join(''))
-      : fallback.chars;
-
-    var phrases = Array.isArray(raw.phrases)
-      ? parsePhrasesInput(raw.phrases.join(' '))
-      : fallback.phrases;
-
-    var templates = [];
-    if (Array.isArray(raw.templates)) {
-      var seenPatterns = [];
-      for (var i = 0; i < raw.templates.length; i += 1) {
-        var entry = raw.templates[i];
-        var pattern = entry && typeof entry.pattern === 'string' ? entry.pattern : '';
-        var check = validateTemplate(pattern, seenPatterns);
-        if (check.ok) {
-          seenPatterns.push(check.normalized);
-          templates.push({
-            pattern: check.normalized,
-            enabled: Boolean(entry.enabled)
-          });
-        }
-      }
-    }
-
-    if (templates.length === 0) {
-      templates = fallback.templates;
-    } else if (!templates.some(function (t) { return t.enabled; })) {
-      templates[0].enabled = true;
-    }
-
-    var chance = typeof raw.phraseChance === 'number' && Number.isFinite(raw.phraseChance)
-      ? Math.max(0, Math.min(1, raw.phraseChance))
-      : fallback.phraseChance;
-
-    return {
-      chars: chars,
-      phrases: phrases,
-      templates: templates,
-      count: clampCount(raw.count != null ? raw.count : fallback.count),
-      phraseChance: chance,
-      preventCluster: typeof raw.preventCluster === 'boolean' ? raw.preventCluster : fallback.preventCluster
-    };
-  }
-
-  function loadConfig() {
-    try {
-      var stored = localStorage.getItem(STORAGE_KEY);
-      if (!stored) {
-        return cloneDefaultConfig();
-      }
-      return sanitizeConfig(JSON.parse(stored));
-    } catch (error) {
-      return cloneDefaultConfig();
-    }
-  }
-
-  function saveConfig() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-    } catch (error) {
-      // 存储不可用时本次会话仍正常运作。
-    }
-  }
+  var animator = createSlotAnimator({
+    reduceMotion: reduceMotion,
+    getChars: function () { return config.chars; },
+    getPhrases: function () { return config.phrases; }
+  });
 
   function getEnabledTemplates() {
     return config.templates
-      .filter(function (item) {
-        return item.enabled;
-      })
-      .map(function (item) {
-        return item.pattern;
-      });
+      .filter(function (item) { return item.enabled; })
+      .map(function (item) { return item.pattern; });
   }
 
   function setStatus(message) {
@@ -211,10 +84,6 @@ if (stageGrid) {
     }
     area.remove();
     return ok;
-  }
-
-  function pickRandom(list) {
-    return list[Math.floor(Math.random() * list.length)];
   }
 
   function countSlotsInParts(parts) {
@@ -315,94 +184,6 @@ if (stageGrid) {
     return { article: article, glyphs: glyphs };
   }
 
-  function animateCardSlots(glyphItems, card, cardOrderIndex) {
-    if (reduceMotion || glyphItems.length === 0) {
-      return;
-    }
-
-    var generation = card.generation;
-    var slotDeadlines = Object.create(null);
-    var nextSlotStep = 0;
-
-    var tasks = glyphItems.map(function (item, idx) {
-      var deadline;
-      if (item.part.slot && Object.prototype.hasOwnProperty.call(slotDeadlines, item.part.slot)) {
-        deadline = slotDeadlines[item.part.slot];
-      } else {
-        deadline = LOCK_BASE_MS + cardOrderIndex * LOCK_CARD_STAGGER_MS + nextSlotStep * LOCK_SLOT_STAGGER_MS;
-        nextSlotStep += 1;
-        if (item.part.slot) {
-          slotDeadlines[item.part.slot] = deadline;
-        }
-      }
-
-      item.el.classList.add('is-rolling');
-      return {
-        el: item.el,
-        part: item.part,
-        repeated: item.repeated,
-        deadline: deadline,
-        locked: false,
-        lastSwap: 0,
-        seedOffset: idx
-      };
-    });
-
-    var start = performance.now();
-
-    function frame(now) {
-      if (card.generation !== generation) {
-        return;
-      }
-
-      var elapsed = now - start;
-      var pending = false;
-
-      for (var i = 0; i < tasks.length; i += 1) {
-        var task = tasks[i];
-        if (task.locked) {
-          continue;
-        }
-
-        if (elapsed >= task.deadline) {
-          task.locked = true;
-          task.el.textContent = task.part.text;
-          task.el.classList.remove('is-rolling');
-          task.el.classList.add('is-locked-in');
-          if (task.repeated) {
-            task.el.classList.add('is-resonant');
-            setTimeout(removeResonance(task.el, card, generation), 520);
-          }
-          continue;
-        }
-
-        pending = true;
-        if (elapsed - task.lastSwap >= ROLL_FRAME_MS) {
-          task.lastSwap = elapsed;
-          if (task.part.type === 'phrase' && config.phrases.length > 0) {
-            task.el.textContent = pickRandom(config.phrases);
-          } else if (config.chars.length > 0) {
-            task.el.textContent = pickRandom(config.chars);
-          }
-        }
-      }
-
-      if (pending) {
-        requestAnimationFrame(frame);
-      }
-    }
-
-    requestAnimationFrame(frame);
-  }
-
-  function removeResonance(el, card, generation) {
-    return function () {
-      if (card.generation === generation) {
-        el.classList.remove('is-resonant');
-      }
-    };
-  }
-
   function renderStage(animateAll, onlyCardId) {
     stageGrid.dataset.count = String(cards.length);
     stageGrid.replaceChildren();
@@ -413,7 +194,7 @@ if (stageGrid) {
 
       var shouldAnimate = (animateAll && !card.locked) || (onlyCardId && card.id === onlyCardId);
       if (shouldAnimate) {
-        animateCardSlots(built.glyphs, card, onlyCardId ? 0 : index);
+        animator.animateCardSlots(built.glyphs, onlyCardId ? 0 : index);
       }
     });
 
@@ -423,13 +204,16 @@ if (stageGrid) {
   function syncWarningAndButtons() {
     var enabled = getEnabledTemplates();
     var hasChars = config.chars.length > 0;
-    var needsCharsOnly = enabled.every(function (pattern) {
-      return tokenizeTemplate(pattern).some(function (t) { return t.type === 'char'; });
+    var hasPhrases = config.phrases.length > 0;
+    var hasUsable = enabled.some(function (pattern) {
+      return hasChars || !templateNeedsChars(pattern, hasPhrases);
     });
 
-    if (!hasChars && needsCharsOnly) {
+    if (!hasUsable) {
       stageWarn.hidden = false;
-      stageWarn.textContent = '单字池为空，请至少加入 1 个字或点“恢复默认单字”。';
+      stageWarn.textContent = hasPhrases
+        ? '单字池为空，请至少加入 1 个字、启用纯 {词} 格式或点“恢复默认单字”。'
+        : '单字池和常用组合池都为空，请补充字词或点“恢复默认”。';
       rollBtn.disabled = true;
       return false;
     }
@@ -440,10 +224,20 @@ if (stageGrid) {
     return true;
   }
 
+  function updateCountUI() {
+    countInput.value = String(config.count);
+    countPills.forEach(function (pill) {
+      var matches = Number(pill.dataset.count) === config.count;
+      pill.setAttribute('aria-pressed', matches ? 'true' : 'false');
+    });
+  }
+
   function rollAll() {
     if (!syncWarningAndButtons()) {
       return;
     }
+
+    animator.bumpGeneration();
 
     var lockedCards = cards.filter(function (c) {
       return c.locked;
@@ -482,13 +276,11 @@ if (stageGrid) {
         nextCards.push({
           id: nextCardId++,
           result: generatedItems[genIdx++],
-          locked: false,
-          generation: 1
+          locked: false
         });
       }
     }
 
-    // 若锁定的卡片原本排在 config.count 之后，补齐进可见列表
     for (var j = 0; j < lockedCards.length && nextCards.length < config.count; j += 1) {
       if (nextCards.indexOf(lockedCards[j]) === -1) {
         nextCards.push(lockedCards[j]);
@@ -503,9 +295,7 @@ if (stageGrid) {
     if (!syncWarningAndButtons()) {
       return;
     }
-    var targetIndex = cards.findIndex(function (c) {
-      return c.id === cardId;
-    });
+    var targetIndex = cards.findIndex(function (c) { return c.id === cardId; });
     if (targetIndex === -1) {
       return;
     }
@@ -528,10 +318,10 @@ if (stageGrid) {
       return;
     }
 
+    animator.bumpGeneration();
     var target = cards[targetIndex];
     target.locked = false;
     target.result = batch.items[0];
-    target.generation += 1;
 
     renderStage(false, target.id);
     var rerollIconBtn = stageGrid.querySelector('[data-card-id="' + target.id + '"] [data-action="reroll"]');
@@ -543,14 +333,6 @@ if (stageGrid) {
     }
   }
 
-  function updateCountUI() {
-    countInput.value = String(config.count);
-    countPills.forEach(function (pill) {
-      var matches = Number(pill.dataset.count) === config.count;
-      pill.setAttribute('aria-pressed', matches ? 'true' : 'false');
-    });
-  }
-
   function setCount(nextValue) {
     var clamped = clampCount(nextValue);
     if (clamped === config.count) {
@@ -558,181 +340,11 @@ if (stageGrid) {
       return;
     }
     config.count = clamped;
-    saveConfig();
+    saveConfig(config);
     updateCountUI();
     rollAll();
   }
 
-  function renderTemplatePreview(pattern) {
-    var tokens = tokenizeTemplate(pattern);
-    templatePreview.replaceChildren();
-
-    var caption = document.createElement('span');
-    caption.className = 'preview-caption';
-    caption.textContent = '结构预览';
-    templatePreview.append(caption);
-
-    if (tokens.length === 0) {
-      var empty = document.createElement('span');
-      empty.className = 'workshop-note';
-      empty.textContent = '输入格式后实时拆解槽位';
-      templatePreview.append(empty);
-      return;
-    }
-
-    tokens.forEach(function (token) {
-      var badge = document.createElement('span');
-      if (token.type === 'char') {
-        badge.className = 'preview-token preview-token--char';
-        badge.textContent = '字[' + token.slot + ']';
-      } else if (token.type === 'phrase') {
-        badge.className = 'preview-token preview-token--phrase';
-        badge.textContent = '常用组合';
-      } else {
-        badge.className = 'preview-token preview-token--literal';
-        badge.textContent = token.value;
-      }
-      templatePreview.append(badge);
-    });
-  }
-
-  function showTemplateError(message) {
-    templateError.textContent = message;
-    if (!reduceMotion) {
-      templateInput.classList.remove('is-shaking');
-      void templateInput.offsetWidth;
-      templateInput.classList.add('is-shaking');
-    }
-  }
-
-  function renderTemplates() {
-    templateList.replaceChildren();
-    config.templates.forEach(function (item, index) {
-      var pill = document.createElement('div');
-      pill.className = 'template-pill' + (item.enabled ? ' is-enabled' : '');
-
-      var toggleBtn = document.createElement('button');
-      toggleBtn.type = 'button';
-      toggleBtn.className = 'template-pill-toggle';
-      toggleBtn.setAttribute('aria-pressed', item.enabled ? 'true' : 'false');
-      toggleBtn.textContent = item.pattern;
-      toggleBtn.addEventListener('click', function () {
-        templateError.textContent = '';
-        var enabledCount = config.templates.filter(function (t) { return t.enabled; }).length;
-        if (item.enabled && enabledCount <= 1) {
-          showTemplateError('至少保留 1 个启用的构词格式。');
-          return;
-        }
-        item.enabled = !item.enabled;
-        saveConfig();
-        renderTemplates();
-        syncWarningAndButtons();
-      });
-
-      var delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'template-pill-del';
-      delBtn.setAttribute('aria-label', '删除格式 ' + item.pattern);
-      delBtn.textContent = '×';
-      delBtn.addEventListener('click', function () {
-        templateError.textContent = '';
-        if (config.templates.length <= 1) {
-          showTemplateError('至少保留 1 个构词格式。');
-          return;
-        }
-        var next = config.templates.filter(function (_, i) { return i !== index; });
-        if (!next.some(function (t) { return t.enabled; })) {
-          next[0].enabled = true;
-        }
-        config.templates = next;
-        saveConfig();
-        renderTemplates();
-        syncWarningAndButtons();
-      });
-
-      pill.append(toggleBtn, delBtn);
-      templateList.append(pill);
-    });
-  }
-
-  function addTemplate(rawPattern) {
-    templateError.textContent = '';
-    var existing = config.templates.map(function (t) { return t.pattern; });
-    var check = validateTemplate(rawPattern, existing);
-    if (!check.ok) {
-      var messages = {
-        empty: '请先输入一个构词格式，例如 AABB 或 {词}大王。',
-        'no-slot': '格式里至少要有一个大写字母槽位（A–Z）或 {词}。',
-        duplicate: '这个构词格式已经在列表里了。'
-      };
-      showTemplateError(messages[check.reason]);
-      templateInput.focus();
-      return false;
-    }
-
-    config.templates.push({ pattern: check.normalized, enabled: true });
-    saveConfig();
-    renderTemplates();
-    syncWarningAndButtons();
-    return true;
-  }
-
-  function renderChipPool(container, items, countEl, newlyAddedSet, onRemove) {
-    countEl.textContent = String(items.length);
-    container.replaceChildren();
-
-    items.forEach(function (value, index) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'chip' + (newlyAddedSet && newlyAddedSet.has(value) ? ' is-entering' : '');
-      btn.setAttribute('aria-label', '移除 ' + value);
-
-      var textSpan = document.createElement('span');
-      textSpan.textContent = value;
-      var xSpan = document.createElement('span');
-      xSpan.className = 'chip-x';
-      xSpan.setAttribute('aria-hidden', 'true');
-      xSpan.textContent = '×';
-
-      btn.append(textSpan, xSpan);
-      btn.addEventListener('click', function () {
-        onRemove(index);
-      });
-      container.append(btn);
-    });
-  }
-
-  function renderChars(newlyAddedSet) {
-    renderChipPool(charsChips, config.chars, charCountEl, newlyAddedSet, function (index) {
-      config.chars.splice(index, 1);
-      saveConfig();
-      renderChars(null);
-      syncWarningAndButtons();
-    });
-  }
-
-  function renderPhrases(newlyAddedSet) {
-    renderChipPool(phrasesChips, config.phrases, phraseCountEl, newlyAddedSet, function (index) {
-      config.phrases.splice(index, 1);
-      saveConfig();
-      renderPhrases(null);
-    });
-  }
-
-  function renderWorkshop() {
-    updateCountUI();
-    renderTemplates();
-    renderTemplatePreview(templateInput.value);
-    renderChars(null);
-    renderPhrases(null);
-
-    var percent = Math.round(config.phraseChance * 100);
-    chanceSlider.value = String(percent);
-    chanceValue.textContent = percent + '%';
-    preventClusterCheck.checked = config.preventCluster;
-  }
-
-  // 事件绑定：舞台与卡片委托
   rollBtn.addEventListener('click', rollAll);
 
   copyAllBtn.addEventListener('click', function () {
@@ -801,30 +413,23 @@ if (stageGrid) {
     if (!cardEl || !slot) {
       return;
     }
-    var siblings = cardEl.querySelectorAll('.word-glyph[data-slot="' + slot + '"]');
-    siblings.forEach(function (el) {
-      if (active) {
-        el.classList.add('is-resonant');
-      } else {
-        el.classList.remove('is-resonant');
-      }
+    cardEl.querySelectorAll('.word-glyph[data-slot="' + slot + '"]').forEach(function (el) {
+      el.classList.toggle('is-resonant', active);
     });
   }
 
   stageGrid.addEventListener('pointerover', function (event) {
     var glyph = event.target.closest('.word-glyph[data-slot]');
-    if (!glyph) {
-      return;
+    if (glyph) {
+      setSlotHighlight(glyph.closest('.word-card'), glyph.dataset.slot, true);
     }
-    setSlotHighlight(glyph.closest('.word-card'), glyph.dataset.slot, true);
   });
 
   stageGrid.addEventListener('pointerout', function (event) {
     var glyph = event.target.closest('.word-glyph[data-slot]');
-    if (!glyph) {
-      return;
+    if (glyph) {
+      setSlotHighlight(glyph.closest('.word-card'), glyph.dataset.slot, false);
     }
-    setSlotHighlight(glyph.closest('.word-card'), glyph.dataset.slot, false);
   });
 
   document.addEventListener('keydown', function (event) {
@@ -845,143 +450,22 @@ if (stageGrid) {
     }
   });
 
-  // 事件绑定：自定义工坊
-  workshopToggle.addEventListener('click', function () {
-    var expanded = workshopToggle.getAttribute('aria-expanded') === 'true';
-    var next = !expanded;
-    workshopToggle.setAttribute('aria-expanded', next ? 'true' : 'false');
-    workshopPanel.classList.toggle('is-open', next);
+  bindWorkshopController({
+    getConfig: function () { return config; },
+    replaceConfig: function (next) { config = next; },
+    onConfigChange: function () {
+      saveConfig(config);
+      syncWarningAndButtons();
+    },
+    onResetAll: function () {
+      saveConfig(config);
+      updateCountUI();
+      rollAll();
+    },
+    setStatus: setStatus,
+    reduceMotion: reduceMotion
   });
 
-  templateInput.addEventListener('input', function () {
-    templateError.textContent = '';
-    renderTemplatePreview(templateInput.value);
-  });
-
-  templateForm.addEventListener('submit', function (event) {
-    event.preventDefault();
-    if (addTemplate(templateInput.value)) {
-      templateInput.value = '';
-      renderTemplatePreview('');
-    }
-  });
-
-  presetButtons.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var pattern = btn.dataset.presetPattern;
-      if (addTemplate(pattern)) {
-        setStatus('已添加格式 ' + pattern + '。');
-      }
-    });
-  });
-
-  charsForm.addEventListener('submit', function (event) {
-    event.preventDefault();
-    var incoming = parseCharsInput(charsInput.value);
-    if (incoming.length === 0) {
-      return;
-    }
-    var existing = new Set(config.chars);
-    var added = new Set();
-    incoming.forEach(function (ch) {
-      if (!existing.has(ch)) {
-        existing.add(ch);
-        config.chars.push(ch);
-        added.add(ch);
-      }
-    });
-    charsInput.value = '';
-    saveConfig();
-    renderChars(added);
-    syncWarningAndButtons();
-    if (added.size > 0) {
-      setStatus('已加入 ' + added.size + ' 个新单字。');
-    }
-  });
-
-  charsClearBtn.addEventListener('click', function () {
-    config.chars = [];
-    saveConfig();
-    renderChars(null);
-    syncWarningAndButtons();
-  });
-
-  charsResetBtn.addEventListener('click', function () {
-    config.chars = DEFAULT_CHARS.slice();
-    saveConfig();
-    renderChars(null);
-    syncWarningAndButtons();
-    setStatus('已恢复默认 33 个单字。');
-  });
-
-  phrasesForm.addEventListener('submit', function (event) {
-    event.preventDefault();
-    var incoming = parsePhrasesInput(phrasesInput.value);
-    if (incoming.length === 0) {
-      return;
-    }
-    var existing = new Set(config.phrases);
-    var added = new Set();
-    incoming.forEach(function (phrase) {
-      if (!existing.has(phrase)) {
-        existing.add(phrase);
-        config.phrases.push(phrase);
-        added.add(phrase);
-      }
-    });
-    phrasesInput.value = '';
-    saveConfig();
-    renderPhrases(added);
-    if (added.size > 0) {
-      setStatus('已加入 ' + added.size + ' 条常用组合。');
-    }
-  });
-
-  phrasesSyncBtn.addEventListener('click', function () {
-    var extracted = extractCharsFromPhrases(config.phrases);
-    var existing = new Set(config.chars);
-    var added = new Set();
-    extracted.forEach(function (ch) {
-      if (!existing.has(ch)) {
-        existing.add(ch);
-        config.chars.push(ch);
-        added.add(ch);
-      }
-    });
-    saveConfig();
-    renderChars(added);
-    syncWarningAndButtons();
-    setStatus(added.size > 0 ? '已把 ' + added.size + ' 个新字并入单字池。' : '常用组合中的字都已在单字池里。');
-  });
-
-  phrasesResetBtn.addEventListener('click', function () {
-    config.phrases = DEFAULT_PHRASES.slice();
-    saveConfig();
-    renderPhrases(null);
-    setStatus('已恢复默认常用组合。');
-  });
-
-  chanceSlider.addEventListener('input', function () {
-    var percent = Number(chanceSlider.value);
-    chanceValue.textContent = percent + '%';
-    config.phraseChance = percent / 100;
-    saveConfig();
-  });
-
-  preventClusterCheck.addEventListener('change', function () {
-    config.preventCluster = preventClusterCheck.checked;
-    saveConfig();
-  });
-
-  resetAllBtn.addEventListener('click', function () {
-    config = cloneDefaultConfig();
-    saveConfig();
-    renderWorkshop();
-    rollAll();
-    setStatus('已恢复全部默认配置。');
-  });
-
-  // 初始渲染
-  renderWorkshop();
+  updateCountUI();
   rollAll();
 }

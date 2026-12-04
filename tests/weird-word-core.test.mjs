@@ -222,4 +222,14 @@ test('generateBatch 结合 lockedTexts 排重，并在空间不足时安全兜�
     tightBatch.items.map(function (i) { return i.text; }),
     ['雷', '雷', '雷']
   );
+
+  var doubleEmpty = generateBatch({
+    chars: [],
+    phrases: [],
+    templates: ['{词}'],
+    count: 2,
+    phraseChance: 0,
+    preventCluster: true
+  });
+  assert.deepEqual(doubleEmpty, { ok: false, reason: 'no-chars' });
 });

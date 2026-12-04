@@ -140,10 +140,11 @@ export function validateTemplate(pattern, existingPatterns) {
   return { ok: true, normalized: normalized };
 }
 
-export function templateNeedsChars(pattern) {
+export function templateNeedsChars(pattern, hasPhrases) {
   var tokens = tokenizeTemplate(pattern);
+  var phraseEmpty = hasPhrases === false;
   return tokens.some(function (token) {
-    return token.type === 'char';
+    return token.type === 'char' || (phraseEmpty && token.type === 'phrase');
   });
 }
 
@@ -320,7 +321,7 @@ export function generateBatch(options) {
     if (chars.length > 0) {
       return true;
     }
-    return !templateNeedsChars(pattern);
+    return !templateNeedsChars(pattern, phrases.length > 0);
   });
 
   if (usableTemplates.length === 0) {
