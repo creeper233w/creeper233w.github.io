@@ -1,18 +1,20 @@
 # creeper233w.github.io
 
-GitHub Pages 上的小实验仓库。每个实验是一个能直接打开的静态页面，首页由 Jekyll 从实验清单生成。
+之前是用来尝试 GitHub Pages 的仓库，现在改成尝试 Vibe Coding 了。
+不管是突然想到的、聊天提到的或者视频刷到的神秘点子，都通过 Vibe Coding 做成页面加进来。
+首页由 Jekyll 从页面清单生成。
 
 在线站点：<https://creeper233w.github.io/>
 
 ## 目录
 
 - `docs/`：GitHub Pages 的发布源，Jekyll 从这里构建站点。
-- `docs/_data/tools.yml`：实验清单。加实验时改这里，首页会自动多一行。
-- `docs/pages/`：每个实验的独立 HTML。
+- `docs/_data/tools.yml`：页面清单。加页面时改这里，首页会自动多一行。
+- `docs/pages/`：每个页面的独立 HTML。
 - `docs/assets/`：共享 CSS、JavaScript 和自托管字体。
 - `tests/`：计算核心的 Node 测试，不参与站点发布。
 
-## 加一个实验
+## 加一个页面
 
 1. 在 `docs/pages/` 放一个新的 HTML 页面。
 2. 在 `docs/_data/tools.yml` 增加一条记录，填写标题、地址、说明、标签和示例。
