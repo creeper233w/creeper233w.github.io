@@ -58,6 +58,23 @@ function dedupeStrings(items) {
   return result;
 }
 
+function arraysEqual(left, right) {
+  if (!Array.isArray(left) || left.length !== right.length) {
+    return false;
+  }
+  for (var i = 0; i < left.length; i += 1) {
+    if (left[i] !== right[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+var LEGACY_DEFAULT_CHARS = DEFAULT_CHARS.concat(['解']);
+var LEGACY_DEFAULT_PHRASES = DEFAULT_PHRASES.map(function (phrase) {
+  return phrase === '破绷' ? '破解' : phrase;
+});
+
 export function sanitizeConfig(raw) {
   var fallback = cloneDefaultConfig();
   if (!raw || typeof raw !== 'object') {
@@ -66,6 +83,13 @@ export function sanitizeConfig(raw) {
 
   var chars = Array.isArray(raw.chars) ? dedupeStrings(raw.chars) : fallback.chars;
   var phrases = Array.isArray(raw.phrases) ? dedupeStrings(raw.phrases) : fallback.phrases;
+
+  if (arraysEqual(chars, LEGACY_DEFAULT_CHARS)) {
+    chars = fallback.chars;
+  }
+  if (arraysEqual(phrases, LEGACY_DEFAULT_PHRASES)) {
+    phrases = fallback.phrases;
+  }
 
   var templates = [];
   if (Array.isArray(raw.templates)) {
@@ -278,6 +302,9 @@ export function bindWorkshopController(deps) {
       if (token.type === 'char') {
         badge.className = 'preview-token preview-token--char';
         badge.textContent = '字[' + token.slot + ']';
+      } else if (token.type === 'wildcard') {
+        badge.className = 'preview-token preview-token--wildcard';
+        badge.textContent = '任意 *';
       } else if (token.type === 'phrase') {
         badge.className = 'preview-token preview-token--phrase';
         badge.textContent = '常用组合';
@@ -354,8 +381,8 @@ export function bindWorkshopController(deps) {
     var check = validateTemplate(rawPattern, existing);
     if (!check.ok) {
       var messages = {
-        empty: '请先输入一个构词格式，例如 AABB 或 {词}大王。',
-        'no-slot': '格式里至少要有一个大写字母槽位（A–Z）或 {词}。',
+        empty: '请先输入一个构词格式，例如 AABB、A*A 或 {词}大王。',
+        'no-slot': '格式里至少要有一个大写字母槽位（A–Z）、通配符 * 或 {词}。',
         duplicate: '这个构词格式已经在列表里了。'
       };
       showTemplateError(messages[check.reason]);
@@ -487,7 +514,7 @@ export function bindWorkshopController(deps) {
     getConfig().chars = DEFAULT_CHARS.slice();
     onConfigChange(false);
     renderChars(null);
-    setStatus('已恢复默认 33 个单字。');
+    setStatus('已恢复默认 ' + DEFAULT_CHARS.length + ' 个单字。');
   });
 
   phrasesForm.addEventListener('submit', function (event) {

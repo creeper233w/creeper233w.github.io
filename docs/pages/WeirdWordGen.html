@@ -36,7 +36,6 @@ scripts:
               <kbd class="kbd-hint" aria-hidden="true">Space</kbd>
             </button>
             <button class="btn btn--quiet" type="button" id="copy-all-btn">复制全部</button>
-            <span class="stage-status" id="stage-status" role="status" aria-live="polite"></span>
           </div>
 
           <div class="count-control" id="count-group" aria-label="生成数量">
@@ -76,11 +75,11 @@ scripts:
               <section class="workshop-block" aria-labelledby="tpl-heading">
                 <div class="block-head">
                   <h3 id="tpl-heading">构词格式</h3>
-                  <span class="workshop-note">大写字母 A–Z 为同字母同步槽位；{词} 强制抽一条常用组合；其余字面量原样保留。</span>
+                  <span class="workshop-note">大写字母 A–Z 同字母同步；* 为独立随机单字；{词} 强制抽常用组合；其余字面量原样保留。</span>
                 </div>
 
                 <form class="inline-form" id="template-add-form" novalidate>
-                  <input class="text-input" id="template-input" type="text" autocomplete="off" spellcheck="false" placeholder="例如 AABB、这A太BC了、{词}大王" aria-label="输入新构词格式">
+                  <input class="text-input" id="template-input" type="text" autocomplete="off" spellcheck="false" placeholder="例如 AABB、A*A、**、{词}大王" aria-label="输入新构词格式">
                   <button class="btn btn--quiet" type="submit">添加格式</button>
                 </form>
                 <p class="form-error" id="template-error" role="alert"></p>
@@ -91,9 +90,9 @@ scripts:
 
                 <div class="template-presets" aria-label="快捷灵感格式">
                   <button class="preset-btn" type="button" data-preset-pattern="AABB">+ AABB</button>
-                  <button class="preset-btn" type="button" data-preset-pattern="A了B">+ A了B</button>
+                  <button class="preset-btn" type="button" data-preset-pattern="A*A">+ A*A</button>
+                  <button class="preset-btn" type="button" data-preset-pattern="***">+ ***</button>
                   <button class="preset-btn" type="button" data-preset-pattern="{词}大王">+ {词}大王</button>
-                  <button class="preset-btn" type="button" data-preset-pattern="ABCD">+ ABCD</button>
                 </div>
 
                 <div class="template-list" id="template-list"></div>
@@ -156,9 +155,24 @@ scripts:
       <section class="explain" aria-labelledby="explain-heading">
         <h2 id="explain-heading">你可能需要的说明</h2>
         <div class="explain-copy">
-          <p>默认单字池收录了原提示词里的 27 个单字，并把「猪咪、阴间、骚刚、雷霆、老弟、闹麻、舒嫩、炸绷、炸刚、破解」拆出的单字也一并吸收进来，共 33 个字。</p>
-          <p>模板里的同一大写字母会绑定成同一个字，比如 <code>ABCCD</code> 里的两个 <code>C</code> 永远同步；但遇到彼此独立、相邻的槽位（例如 <code>AB</code> 或 <code>AB是个啥CD</code> 中的 <code>CD</code>），引擎会按穿插率随机替换成整条常用组合，既保留熟梗又不至于每次全员撞脸。</p>
+          <p>模板里的同一大写字母会绑定成同一个字，比如 <code>ABCCD</code> 里的两个 <code>C</code> 永远同步；通配符 <code>*</code> 每次独立随机选字；遇到彼此独立、相邻的槽位（例如 <code>AB</code>、<code>A*</code>、<code>**</code> 或 <code>AB是个啥CD</code> 中的 <code>CD</code>），引擎会按穿插率随机替换成整条常用组合，既保留熟梗又不至于每次全员撞脸。</p>
           <p>你也可以在工坊里写 <code>{词}大王</code> 这类带 <code>{词}</code> 的模板，强制指定某个位置出整条常用组合。</p>
+          <p><button class="btn btn--text prompt-trigger" type="button" id="open-prompt-btn">成为此页面灵感来源的提示词</button></p>
         </div>
       </section>
     </div>
+
+    <div class="toast" id="page-toast" role="status" aria-live="polite"></div>
+
+    <dialog class="prompt-dialog" id="prompt-modal" aria-labelledby="prompt-modal-title">
+      <div class="prompt-dialog-body">
+        <div class="prompt-dialog-head">
+          <h3 id="prompt-modal-title">成为此页面灵感来源的提示词</h3>
+          <button class="icon-btn" type="button" id="close-prompt-btn" aria-label="关闭窗口">×</button>
+        </div>
+        <blockquote class="prompt-quote" id="prompt-text">帮我随机在这些字里面挑选生成4个无意义的诡异词语，格式可以为：AB，ABC，ABCCD,AB是个啥CD等。以下是字库：雷，霆，痞，绷，乐，咪，塞，蛋，猪，炸，阴，爆，刚，球，大，骚，裂，爽，狂，蒸，尿，猖，闹，麻，鬼，飞，嫩“其中”猪咪，阴间，骚刚，雷霆，老弟，闹麻，舒嫩，炸绷，炸刚，破绷”可以作为常用组合，但不要每次都使用，因为这样就失去创意了</blockquote>
+        <div class="prompt-dialog-actions">
+          <button class="btn btn--quiet" type="button" id="copy-prompt-btn">复制这段提示词</button>
+        </div>
+      </div>
+    </dialog>

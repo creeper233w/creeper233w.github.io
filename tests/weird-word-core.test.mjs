@@ -23,12 +23,15 @@ import {
 } from '../docs/assets/js/weird-word-core.js';
 
 test('默认词库包含全部单字、常用组合拆出的单字和默认模板', function () {
-  assert.equal(DEFAULT_CHARS.length, 33);
-  assert.equal(new Set(DEFAULT_CHARS).size, 33);
-  for (var extra of ['间', '老', '弟', '舒', '破', '解']) {
+  assert.equal(DEFAULT_CHARS.length, 32);
+  assert.equal(new Set(DEFAULT_CHARS).size, 32);
+  for (var extra of ['间', '老', '弟', '舒', '破']) {
     assert.ok(DEFAULT_CHARS.includes(extra), '缺少常用组合单字: ' + extra);
   }
+  assert.equal(DEFAULT_CHARS.includes('解'), false);
   assert.equal(DEFAULT_PHRASES.length, 10);
+  assert.ok(DEFAULT_PHRASES.includes('破绷'));
+  assert.equal(DEFAULT_PHRASES.includes('破解'), false);
   assert.deepEqual(DEFAULT_TEMPLATES, ['AB', 'ABC', 'ABCCD', 'AB是个啥CD']);
   assert.equal(DEFAULT_CONFIG.count, 4);
   assert.equal(DEFAULT_CONFIG.phraseChance, 0.25);
@@ -66,6 +69,13 @@ test('tokenizeTemplate 正确识别单字槽位、{词} 槽位与字面量', fun
     { type: 'phrase' },
     { type: 'literal', value: '大王{abc}{' }
   ]);
+
+  assert.deepEqual(tokenizeTemplate('老*A*'), [
+    { type: 'literal', value: '老' },
+    { type: 'wildcard' },
+    { type: 'char', slot: 'A' },
+    { type: 'wildcard' }
+  ]);
 });
 
 test('validateTemplate 校验空串、纯字面量、重复模板与合法模板', function () {
@@ -73,8 +83,10 @@ test('validateTemplate 校验空串、纯字面量、重复模板与合法模板
   assert.deepEqual(validateTemplate('哈哈哈'), { ok: false, reason: 'no-slot' });
   assert.deepEqual(validateTemplate('AB', ['AB']), { ok: false, reason: 'duplicate' });
   assert.deepEqual(validateTemplate(' AABB ', ['AB']), { ok: true, normalized: 'AABB' });
+  assert.deepEqual(validateTemplate(' *** ', ['AB']), { ok: true, normalized: '***' });
   assert.equal(templateNeedsChars('{词}大王'), false);
   assert.equal(templateNeedsChars('{词}A'), true);
+  assert.equal(templateNeedsChars('***'), true);
 });
 
 test('generateWord 保证同字母绑定相同且异字母优先不重复', function () {
@@ -232,4 +244,49 @@ test('generateBatch 结合 lockedTexts 排重，并在空间不足时安全兜�
     preventCluster: true
   });
   assert.deepEqual(doubleEmpty, { ok: false, reason: 'no-chars' });
+});
+
+test('通配符 * 各自独立随机选字，且相邻通配符或与单次槽位相邻时允许有机穿插', function () {
+  var independent = generateWord({
+    chars: ['雷', '霆'],
+    phrases: [],
+    pattern: '***',
+    allowOrganicPhrase: false,
+    rng: function () { return 0; }
+  });
+  assert.equal(independent.ok, true);
+  assert.equal(independent.text, '雷雷雷');
+  assert.equal(independent.parts.length, 3);
+  assert.equal(independent.parts[0].slot, undefined);
+
+  var organicWildcard = generateWord({
+    chars: ['雷', '霆'],
+    phrases: ['破绷'],
+    pattern: '**',
+    allowOrganicPhrase: true,
+    phraseChance: 1,
+    rng: function () { return 0; }
+  });
+  assert.equal(organicWildcard.ok, true);
+  assert.equal(organicWildcard.usedPhrase, true);
+  assert.equal(organicWildcard.text, '破绷');
+
+  var mixedPair = generateWord({
+    chars: ['雷', '霆'],
+    phrases: ['破绷'],
+    pattern: 'A*',
+    allowOrganicPhrase: true,
+    phraseChance: 1,
+    rng: function () { return 0; }
+  });
+  assert.equal(mixedPair.ok, true);
+  assert.equal(mixedPair.usedPhrase, true);
+  assert.equal(mixedPair.text, '破绷');
+
+  var emptyCharsWildcard = generateWord({
+    chars: [],
+    phrases: ['破绷'],
+    pattern: '**'
+  });
+  assert.deepEqual(emptyCharsWildcard, { ok: false, reason: 'no-chars' });
 });

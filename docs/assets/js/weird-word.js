@@ -22,11 +22,16 @@ var stageGrid = document.getElementById('stage-grid');
 if (stageGrid) {
   var rollBtn = document.getElementById('roll-btn');
   var copyAllBtn = document.getElementById('copy-all-btn');
-  var stageStatus = document.getElementById('stage-status');
+  var pageToast = document.getElementById('page-toast');
   var stageWarn = document.getElementById('stage-empty-warn');
   var countGroup = document.getElementById('count-group');
   var countPills = countGroup.querySelectorAll('[data-count]');
   var countInput = document.getElementById('count-input');
+  var openPromptBtn = document.getElementById('open-prompt-btn');
+  var closePromptBtn = document.getElementById('close-prompt-btn');
+  var copyPromptBtn = document.getElementById('copy-prompt-btn');
+  var promptModal = document.getElementById('prompt-modal');
+  var promptTextEl = document.getElementById('prompt-text');
 
   var reduceMotion = prefersReducedMotion();
   var config = loadConfig();
@@ -48,12 +53,18 @@ if (stageGrid) {
 
   function setStatus(message) {
     clearTimeout(statusTimer);
-    stageStatus.textContent = message;
-    if (message) {
-      statusTimer = setTimeout(function () {
-        stageStatus.textContent = '';
-      }, 2200);
+    if (!pageToast) {
+      return;
     }
+    if (!message) {
+      pageToast.classList.remove('is-visible');
+      return;
+    }
+    pageToast.textContent = message;
+    pageToast.classList.add('is-visible');
+    statusTimer = setTimeout(function () {
+      pageToast.classList.remove('is-visible');
+    }, 2400);
   }
 
   function copyText(text, onDone) {
@@ -482,6 +493,42 @@ if (stageGrid) {
     setStatus: setStatus,
     reduceMotion: reduceMotion
   });
+
+  if (openPromptBtn && promptModal) {
+    openPromptBtn.addEventListener('click', function () {
+      if (typeof promptModal.showModal === 'function') {
+        promptModal.showModal();
+      } else {
+        promptModal.setAttribute('open', '');
+      }
+    });
+  }
+
+  if (closePromptBtn && promptModal) {
+    closePromptBtn.addEventListener('click', function () {
+      if (typeof promptModal.close === 'function') {
+        promptModal.close();
+      } else {
+        promptModal.removeAttribute('open');
+      }
+    });
+  }
+
+  if (promptModal) {
+    promptModal.addEventListener('click', function (event) {
+      if (event.target === promptModal && typeof promptModal.close === 'function') {
+        promptModal.close();
+      }
+    });
+  }
+
+  if (copyPromptBtn && promptTextEl) {
+    copyPromptBtn.addEventListener('click', function () {
+      copyText(promptTextEl.textContent.trim(), function (ok) {
+        setStatus(ok ? '已复制这段提示词。' : '复制失败，请手动选中。');
+      });
+    });
+  }
 
   updateCountUI();
   rollAll();

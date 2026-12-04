@@ -82,3 +82,37 @@ test('新一轮触发后旧动画帧立即停止写回旧节点', function () {
   assert.equal(staleGlyph.textContent, '不应改动');
   assert.equal(staleGlyph.classList.contains('is-locked-in'), false);
 });
+
+test('sanitizeConfig 将旧版默认词表无感迁移为破绷 32 字版，但保留用户自定义词库', async function () {
+  var workshop = await import('../docs/assets/js/weird-word-workshop.js');
+  var core = await import('../docs/assets/js/weird-word-core.js');
+
+  var legacyDefaultChars = core.DEFAULT_CHARS.concat(['解']);
+  var legacyDefaultPhrases = core.DEFAULT_PHRASES.map(function (p) {
+    return p === '破绷' ? '破解' : p;
+  });
+
+  var migrated = workshop.sanitizeConfig({
+    chars: legacyDefaultChars,
+    phrases: legacyDefaultPhrases,
+    templates: core.DEFAULT_CONFIG.templates,
+    count: 4,
+    phraseChance: 0.25,
+    preventCluster: true
+  });
+
+  assert.deepEqual(migrated.chars, core.DEFAULT_CHARS);
+  assert.deepEqual(migrated.phrases, core.DEFAULT_PHRASES);
+
+  var custom = workshop.sanitizeConfig({
+    chars: ['雷', '解', '自定义'],
+    phrases: ['破解', '自造词'],
+    templates: core.DEFAULT_CONFIG.templates,
+    count: 4,
+    phraseChance: 0.25,
+    preventCluster: true
+  });
+
+  assert.deepEqual(custom.chars, ['雷', '解', '自定义']);
+  assert.deepEqual(custom.phrases, ['破解', '自造词']);
+});

@@ -13,7 +13,7 @@ var BASE_CHARS = [
 
 export var DEFAULT_PHRASES = [
   '猪咪', '阴间', '骚刚', '雷霆', '老弟',
-  '闹麻', '舒嫩', '炸绷', '炸刚', '破解'
+  '闹麻', '舒嫩', '炸绷', '炸刚', '破绷'
 ];
 
 export var DEFAULT_CHARS = dedupe(
@@ -104,6 +104,13 @@ export function tokenizeTemplate(pattern) {
     }
 
     var ch = source[index];
+    if (ch === '*') {
+      flushLiteral();
+      tokens.push({ type: 'wildcard' });
+      index += 1;
+      continue;
+    }
+
     if (ch >= 'A' && ch <= 'Z') {
       flushLiteral();
       tokens.push({ type: 'char', slot: ch });
@@ -127,7 +134,7 @@ export function validateTemplate(pattern, existingPatterns) {
 
   var tokens = tokenizeTemplate(normalized);
   var hasSlot = tokens.some(function (token) {
-    return token.type === 'char' || token.type === 'phrase';
+    return token.type === 'char' || token.type === 'wildcard' || token.type === 'phrase';
   });
   if (!hasSlot) {
     return { ok: false, reason: 'no-slot' };
@@ -144,7 +151,7 @@ export function templateNeedsChars(pattern, hasPhrases) {
   var tokens = tokenizeTemplate(pattern);
   var phraseEmpty = hasPhrases === false;
   return tokens.some(function (token) {
-    return token.type === 'char' || (phraseEmpty && token.type === 'phrase');
+    return token.type === 'char' || token.type === 'wildcard' || (phraseEmpty && token.type === 'phrase');
   });
 }
 
@@ -182,6 +189,13 @@ function pickFallbackPhrase(chars, rng) {
   return chars[firstIndex] + chars[secondIndex];
 }
 
+function isIndependentCharSlot(token, counts) {
+  if (token.type === 'wildcard') {
+    return true;
+  }
+  return token.type === 'char' && counts[token.slot] === 1;
+}
+
 function findOrganicPairs(tokens) {
   var hasExplicitPhrase = false;
   var counts = Object.create(null);
@@ -201,14 +215,7 @@ function findOrganicPairs(tokens) {
 
   var pairs = [];
   for (var idx = 0; idx < tokens.length - 1; idx += 1) {
-    var left = tokens[idx];
-    var right = tokens[idx + 1];
-    if (
-      left.type === 'char' &&
-      right.type === 'char' &&
-      counts[left.slot] === 1 &&
-      counts[right.slot] === 1
-    ) {
+    if (isIndependentCharSlot(tokens[idx], counts) && isIndependentCharSlot(tokens[idx + 1], counts)) {
       pairs.push(idx);
     }
   }
@@ -231,7 +238,7 @@ export function generateWord(config) {
 
   var tokens = tokenizeTemplate(check.normalized);
   var rawNeedsChar = tokens.some(function (token) {
-    return token.type === 'char' || (token.type === 'phrase' && phrases.length === 0);
+    return token.type === 'char' || token.type === 'wildcard' || (token.type === 'phrase' && phrases.length === 0);
   });
 
   if (rawNeedsChar && chars.length === 0) {
@@ -275,6 +282,9 @@ export function generateWord(config) {
   var parts = workingTokens.map(function (token) {
     if (token.type === 'char') {
       return { type: 'char', slot: token.slot, text: slotMap[token.slot] };
+    }
+    if (token.type === 'wildcard') {
+      return { type: 'wildcard', text: pickRandom(chars, rng) };
     }
     if (token.type === 'phrase') {
       var phraseText = phrases.length > 0 ? pickRandom(phrases, rng) : pickFallbackPhrase(chars, rng);
