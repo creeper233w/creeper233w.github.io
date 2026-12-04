@@ -35,10 +35,21 @@ description: "随手丢点想法和小工具。"
               <span class="tool-number">{{ tool.number | escape }}</span>
               <div class="tool-copy">
                 <h3><a href="{{ tool.url | relative_url }}" style="view-transition-name: tool-title-{{ tool.number }}">{{ tool.title | escape }}</a></h3>
+                {% if tool.subtitle %}
+                <p class="tool-subtitle">{{ tool.subtitle | escape }}</p>
+                {% endif %}
                 <p>{{ tool.summary | escape }}</p>
                 <ul class="tags" aria-label="标签">
                   {% for tag in tool.tags %}
-                  <li class="tag{% if tag == tool.highlight %} tag--rainbow{% endif %}">{{ tag | escape }}</li>
+                  {% assign is_highlighted = false %}
+                  {% if tool.highlight %}
+                    {% if tool.highlight.first %}
+                      {% if tool.highlight contains tag %}{% assign is_highlighted = true %}{% endif %}
+                    {% elsif tool.highlight == tag %}
+                      {% assign is_highlighted = true %}
+                    {% endif %}
+                  {% endif %}
+                  <li class="tag{% if is_highlighted %} tag--rainbow{% endif %}">{{ tag | escape }}</li>
                   {% endfor %}
                 </ul>
               </div>
