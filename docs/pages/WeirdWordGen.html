@@ -1,0 +1,164 @@
+---
+layout: default
+main_class: "tool-page"
+title: "Weird Words · 雷霆词汇生成器 | Creeper233w"
+description: "按给定字库、常用组合与自定义构词格式，随机拼出雷霆诡异词语。"
+styles:
+  - weird-word.css
+scripts:
+  - weird-word.js
+---
+<!--
+  [INPUT]: 读取 weird-word.css、weird-word.js；骨架与导航来自 layout: default
+  [OUTPUT]: 输出造词舞台、自定义规则工坊与构词机制说明
+  [POS]: docs/pages/ 下的实验 02；Weird Words 雷霆词汇生成器页面
+  [PROTOCOL]: Update this header on change, then check AGENTS.md
+-->
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="{{ '/' | relative_url }}">首页</a><span aria-hidden="true">/</span><span>Weird Words</span>
+      </nav>
+
+      <header class="tool-head">
+        <div>
+          <h1 style="view-transition-name: tool-title-02">Weird Words</h1>
+          <p class="tool-subtitle">雷霆词汇生成器</p>
+          <p class="lead">灵感来自最近刷到短视频的雷霆词汇提示词，懒得考证这些词的出处了（好像跟火影有关？），反正骚爽是啥阴雷词。</p>
+        </div>
+      </header>
+
+      <section class="panel stage-panel" aria-labelledby="stage-heading">
+        <h2 id="stage-heading" class="visually-hidden">造词舞台</h2>
+        <div class="stage-bar">
+          <div class="stage-actions">
+            <button class="btn btn--primary btn--roll" type="button" id="roll-btn">
+              <span>再抽一轮</span>
+              <kbd class="kbd-hint" aria-hidden="true">Space</kbd>
+            </button>
+            <button class="btn btn--quiet" type="button" id="copy-all-btn">复制全部</button>
+            <span class="stage-status" id="stage-status" role="status" aria-live="polite"></span>
+          </div>
+
+          <div class="count-control" id="count-group" aria-label="生成数量">
+            <span class="count-label">数量</span>
+            <div class="count-pills">
+              <button class="count-pill" type="button" data-count="1" aria-pressed="false">1</button>
+              <button class="count-pill" type="button" data-count="4" aria-pressed="true">4</button>
+              <button class="count-pill" type="button" data-count="8" aria-pressed="false">8</button>
+              <button class="count-pill" type="button" data-count="12" aria-pressed="false">12</button>
+            </div>
+            <input class="count-input" id="count-input" type="number" min="1" max="24" value="4" aria-label="自定义生成数量（1 到 24）">
+          </div>
+        </div>
+
+        <p class="stage-warn" id="stage-empty-warn" role="alert" hidden></p>
+
+        <div class="stage-grid" id="stage-grid" data-count="4" aria-live="polite"></div>
+
+        <p class="stage-hint">点击词面直接复制。右上角可单独重抽或钉选留住这一格；指到单字槽位会高亮同类槽位。</p>
+        <noscript><p class="stage-hint">Bro 你怎么把 JavaScript 禁用了这里要用的</p></noscript>
+      </section>
+
+      <section class="workshop-section" aria-labelledby="workshop-toggle">
+        <button class="workshop-toggle" type="button" id="workshop-toggle" aria-expanded="false" aria-controls="workshop-panel">
+          <span class="workshop-toggle-title">自定义规则与词库</span>
+          <span class="workshop-toggle-meta">
+            <span>模板 / 单字 / 常用组合 / 穿插率</span>
+            <svg class="workshop-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6"></path>
+            </svg>
+          </span>
+        </button>
+
+        <div class="workshop-panel" id="workshop-panel">
+          <div class="workshop-inner">
+            <div class="workshop-body">
+              <section class="workshop-block" aria-labelledby="tpl-heading">
+                <div class="block-head">
+                  <h3 id="tpl-heading">构词格式</h3>
+                  <span class="workshop-note">大写字母 A–Z 为同字母同步槽位；{词} 强制抽一条常用组合；其余字面量原样保留。</span>
+                </div>
+
+                <form class="inline-form" id="template-add-form" novalidate>
+                  <input class="text-input" id="template-input" type="text" autocomplete="off" spellcheck="false" placeholder="例如 AABB、这A太BC了、{词}大王" aria-label="输入新构词格式">
+                  <button class="btn btn--quiet" type="submit">添加格式</button>
+                </form>
+                <p class="form-error" id="template-error" role="alert"></p>
+
+                <div class="template-preview" id="template-preview" aria-live="polite">
+                  <span class="preview-caption">结构预览</span>
+                </div>
+
+                <div class="template-presets" aria-label="快捷灵感格式">
+                  <button class="preset-btn" type="button" data-preset-pattern="AABB">+ AABB</button>
+                  <button class="preset-btn" type="button" data-preset-pattern="A了B">+ A了B</button>
+                  <button class="preset-btn" type="button" data-preset-pattern="{词}大王">+ {词}大王</button>
+                  <button class="preset-btn" type="button" data-preset-pattern="ABCD">+ ABCD</button>
+                </div>
+
+                <div class="template-list" id="template-list"></div>
+              </section>
+
+              <section class="workshop-block" aria-labelledby="chars-heading">
+                <div class="block-head">
+                  <h3 id="chars-heading">单字池（<span id="char-count">0</span>）</h3>
+                  <div class="block-actions">
+                    <button class="btn btn--text" type="button" id="chars-reset-btn">恢复默认单字</button>
+                    <button class="btn btn--text" type="button" id="chars-clear-btn">清空</button>
+                  </div>
+                </div>
+                <form class="inline-form" id="chars-add-form" novalidate>
+                  <input class="text-input" id="chars-input" type="text" autocomplete="off" spellcheck="false" placeholder="粘贴或输入一批字，自动拆字去重（例如 酷炫猛男）" aria-label="添加单字">
+                  <button class="btn btn--quiet" type="submit">加入单字池</button>
+                </form>
+                <div class="chip-list" id="chars-chips"></div>
+              </section>
+
+              <section class="workshop-block" aria-labelledby="phrases-heading">
+                <div class="block-head">
+                  <h3 id="phrases-heading">常用组合池（<span id="phrase-count">0</span>）</h3>
+                  <div class="block-actions">
+                    <button class="btn btn--text" type="button" id="phrases-sync-btn">把组合单字同步进单字池</button>
+                    <button class="btn btn--text" type="button" id="phrases-reset-btn">恢复默认组合</button>
+                  </div>
+                </div>
+                <form class="inline-form" id="phrases-add-form" novalidate>
+                  <input class="text-input" id="phrases-input" type="text" autocomplete="off" spellcheck="false" placeholder="用空格或逗号分隔多个常用组合（例如 抽象 逆天）" aria-label="添加常用组合">
+                  <button class="btn btn--quiet" type="submit">加入组合池</button>
+                </form>
+                <div class="chip-list" id="phrases-chips"></div>
+              </section>
+
+              <section class="workshop-block" aria-labelledby="chance-heading">
+                <div class="block-head">
+                  <h3 id="chance-heading">常用组合穿插率</h3>
+                  <span class="workshop-note">遇到相邻且无重复约束的双槽位时，按概率整块置换成一条常用组合。</span>
+                </div>
+                <div class="chance-row">
+                  <input class="chance-slider" id="phrase-chance" type="range" min="0" max="100" step="5" value="25" aria-labelledby="chance-heading">
+                  <span class="chance-value" id="phrase-chance-value">25%</span>
+                </div>
+                <label class="toggle-check">
+                  <input type="checkbox" id="prevent-cluster" checked>
+                  <span>低频防扎堆（单批至少 2 个词时，有机穿插最多占一半）</span>
+                </label>
+              </section>
+
+              <div class="workshop-footer">
+                <span class="workshop-note">所有修改保存在当前浏览器，下次打开自动沿用。</span>
+                <button class="btn btn--quiet" type="button" id="reset-all-btn">重置全部配置</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="explain" aria-labelledby="explain-heading">
+        <h2 id="explain-heading">怎么拼的</h2>
+        <div class="explain-copy">
+          <p>默认单字池收录了原提示词里的 27 个单字，并把「猪咪、阴间、骚刚、雷霆、老弟、闹麻、舒嫩、炸绷、炸刚、破解」拆出的单字也一并吸收进来，共 33 个字。</p>
+          <p>模板里的同一大写字母会绑定成同一个字，比如 <code>ABCCD</code> 里的两个 <code>C</code> 永远同步；但遇到彼此独立、相邻的槽位（例如 <code>AB</code> 或 <code>AB是个啥CD</code> 中的 <code>CD</code>），引擎会按穿插率随机替换成整条常用组合，既保留熟梗又不至于每次全员撞脸。</p>
+          <p>你也可以在工坊里写 <code>{词}大王</code> 这类带 <code>{词}</code> 的模板，强制指定某个位置出整条常用组合。</p>
+        </div>
+      </section>
+    </div>
