@@ -35,5 +35,5 @@ npm test
 ## 说明
 
 - 不提交 `node_modules/`、`_site/` 或临时预览目录。
-- 字体使用 Host Grotesk 和 Atkinson Hyperlegible Mono，许可证在 `docs/assets/fonts/`。
+- 字体使用 Host Grotesk 与 Atkinson Hyperlegible Mono（中文及回退采用思源黑体 / Noto Sans SC），许可证在 `docs/assets/fonts/`。
 - 站点不加载第三方 JavaScript，也不发送表单请求。
