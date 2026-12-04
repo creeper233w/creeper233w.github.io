@@ -1,5 +1,5 @@
 /*
- * [INPUT]: 读取自托管的 Host Grotesk 和 Atkinson Hyperlegible Mono woff2 文件
+ * [INPUT]: 读取自托管的 Host Grotesk 和 Atkinson Hyperlegible Mono woff2 文件，中文回退思源黑体系列
  * [OUTPUT]: 输出颜色、字体、间距、圆角、动效和层级 token
  * [POS]: docs/ 全站 token 根；在 base.css 和各页面样式之前加载
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
@@ -144,9 +144,9 @@
   --color-bad-soft: oklch(24.5% 0.035 25);
   --color-error: var(--color-bad);
   --color-success: var(--color-ok);
-  --font-display: "Host Grotesk", "Segoe UI", "Microsoft YaHei", "PingFang SC", ui-sans-serif, sans-serif;
+  --font-display: "Host Grotesk", "Noto Sans SC", "Source Han Sans SC", "Source Han Sans CN", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", ui-sans-serif, sans-serif;
   --font-body: var(--font-display);
-  --font-outlier: "Atkinson Hyperlegible Mono", "Cascadia Code", "Consolas", ui-monospace, monospace;
+  --font-outlier: "Atkinson Hyperlegible Mono", "Cascadia Code", "Consolas", "Noto Sans SC", "Source Han Sans SC", "Source Han Sans CN", "Noto Sans CJK SC", ui-monospace, monospace;
   --radius-card: 10px;
   --radius-pill: 6px;
   --rule-hair: 1px;

@@ -1,6 +1,6 @@
 # [INPUT]: 为 docs/pages/ 下每个已发布实验维护一条记录
 # [OUTPUT]: 输出 docs/index.html 按顺序遍历的实验清单
-# [POS]: 首页实验清单的唯一数据源；只保留通用字段，highlight 指定需要强调的标签
+# [POS]: 首页实验清单的唯一数据源；只保留通用字段，highlight 支持单个标签或标签数组
 # [PROTOCOL]: Update this header on change, then check AGENTS.md
 
 - number: "01"
@@ -13,3 +13,27 @@
     - "短除法"
     - "PEP五年级下"
   highlight: "PEP五年级下"
+
+- number: "02"
+  title: "Weird Words"
+  subtitle: "雷霆词汇生成器"
+  url: "/pages/WeirdWordGen.html"
+  summary: "灵感来自最近刷到短视频的雷霆词汇提示词，懒得考证这些词的出处了（好像跟火影有关？），反正骚爽是啥阴雷词"
+  tags:
+    - "雷霆"
+    - "造词"
+    - "骚刚"
+    - "诡异"
+    - "随机"
+    - "舒嫩"
+    - "阴间"
+    - "炸绷"
+    - "炸刚"
+    - "闹麻"
+  highlight:
+    - "雷霆"
+    - "骚刚"
+    - "舒嫩"
+    - "炸绷"
+    - "炸刚"
+    - "闹麻"

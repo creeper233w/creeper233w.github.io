@@ -345,6 +345,12 @@ html:not(.js) .theme-toggle {
   color: var(--color-ink-2);
 }
 
+.tool-copy .tool-subtitle {
+  margin-top: var(--space-2xs);
+  font-size: var(--text-md);
+  color: var(--color-muted);
+}
+
 .tags {
   display: flex;
   flex-wrap: wrap;

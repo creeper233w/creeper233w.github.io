@@ -1,7 +1,7 @@
 <!--
-  [INPUT]: 读取 page.title、page.description、page.url、page.styles
-  [OUTPUT]: 输出 meta、OG、主题色、三张基础样式表与页面附加样式表，以及主题初始化内联脚本
-  [POS]: _layouts/default.html 的 <head> 内容；三个页面共用，差异由 front matter 的 styles 决定
+  [INPUT]: 读取 page.title、page.description、page.url、page.styles；按需异步加载 Noto Sans SC（思源黑体）
+  [OUTPUT]: 输出 meta、OG、主题色、三张基础样式表与页面附加样式表、思源黑体链接及主题初始化内联脚本
+  [POS]: _layouts/default.html 的 <head> 内容；全站页面共用，差异由 front matter 的 styles 决定
   [PROTOCOL]: Update this header on change, then check AGENTS.md
 -->
   <meta charset="UTF-8">
@@ -26,6 +26,10 @@
       @view-transition { navigation: none; }
     }
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500&display=swap"></noscript>
   <link rel="stylesheet" href="{{ '/assets/css/tokens.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/base.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
