@@ -36,6 +36,7 @@ npm test
 
 ## 说明
 
+- 仓库内容采用 MITNC-1.0 许可；字体等第三方资源遵循各自许可。
 - 不提交 `node_modules/`、`_site/` 或临时预览目录。
 - 字体使用 Host Grotesk 与 Atkinson Hyperlegible Mono（中文及回退采用思源黑体 / Noto Sans SC），许可证在 `docs/assets/fonts/`。
 - 站点不加载第三方 JavaScript，也不发送表单请求。
